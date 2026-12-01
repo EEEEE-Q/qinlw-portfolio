@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liangwei Qin — Research Portfolio</title>
+  <meta name="description" content="Liangwei Qin — AI research and engineering portfolio covering Real2Sim, world models, embodied navigation, and large-scale rendering systems.">
+  <meta name="theme-color" content="#f4f1f7">
+  <meta property="og:title" content="Navigation Code World Model">
+  <meta property="og:description" content="Decoupling Semantic Path Planning from Visual Rendering.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111017'/%3E%3Cpath d='M16 6l9 5.2v9.6L16 26l-9-5.2v-9.6L16 6z' fill='none' stroke='%23c3b2ff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 16l9-4.8M16 16l-9-4.8M16 16v10' fill='none' stroke='%239f87f5' stroke-width='2'/%3E%3C/svg%3E">
+  <style>
+/* NavCWM Research Portfolio — self-contained, responsive, zero external CSS/CDN dependencies */
+
+:root {
+  --ink: #1e293b;
+  --ink-strong: #0f172a;
+  --ink-muted: #475569;
+  --border: #e2e8f0;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --accent: #059669;
+  --accent-dark: #047857;
+  --accent-soft: #ecfdf5;
+  --accent-border: #a7f3d0;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --blue-border: #bfdbfe;
+  --indigo: #4f46e5;
+  --indigo-dark: #4338ca;
+  --indigo-soft: #eef2ff;
+  --indigo-border: #c7d2fe;
+  --link: #2563eb;
+  --radius: 10px;
+  --max-w: 1060px;
+  --narrow-w: 840px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Noto Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ================= SUBTLE STICKY TOP NAVIGATION ================= */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.sticky-nav-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0.45rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.nav-brand {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.nav-brand span { color: var(--accent-dark); }
+.nav-brand:hover { text-decoration: none; }
+
+.nav-links {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-link {
+  padding: 0.25rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.nav-link:hover {
+  color: var(--ink-strong);
+  background: #f1f5f9;
+  text-decoration: none;
+}
+
+.nav-link.is-active {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+
+/* Sections & Containers */
+.section {
+  padding: 2.35rem 1.25rem;
+  scroll-margin-top: 52px;
+}
+
+.section.is-alt {
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.container { width: 100%; max-width: var(--max-w); min-width: 0; margin: 0 auto; }
+.container.is-narrow { max-width: var(--narrow-w); }
+
+/* ================= HERO (Classic Nerfies Centered Header) ================= */
+.hero {
+  padding: 2.2rem 1.25rem 1.95rem;
+  text-align: center;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 52px;
+}
+
+.publication-title {
+  margin: 0 auto 0.9rem;
+  max-width: 1020px;
+  font-size: clamp(1.52rem, 2.38vw, 2.12rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+.publication-title .accent { color: var(--accent-dark); }
+
+.publication-authors {
+  margin: 0.35rem auto 0.3rem;
+  max-width: 860px;
+  font-size: 1.03rem;
+  line-height: 1.62;
+  color: var(--ink-strong);
+}
+
+.author-block {
+  display: inline-block;
+  margin: 0 0.32rem;
+  font-weight: 500;
+}
+.author-block sup {
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin-left: 1px;
+}
+
+.publication-affiliations {
+  margin: 0.22rem auto 0.2rem;
+  max-width: 900px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.affil-item { display: inline-block; margin: 0 0.5rem; }
+.affil-item sup { font-weight: 700; color: var(--accent-dark); margin-right: 2px; }
+
+.author-notes {
+  margin: 0.12rem auto 1.05rem;
+  font-size: 0.83rem;
+  color: #64748b;
+}
+
+/* Single-Row Symmetrical Nerfies Pill Buttons */
+.publication-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 1.45rem;
+}
+
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.46rem 1.0rem;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid #1e293b;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pub-btn:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+}
+
+.pub-btn.is-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.pub-btn.is-primary:hover:not(:disabled) {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.pub-btn:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.pub-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+/* Flush Media Card */
+.media-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+}
+
+.media-card img,
+.media-card video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.js-video-box video {
+  background: #0f172a;
+  cursor: pointer;
+}
+
+/* Aspect-ratio locks preventing layout jump on tab/scene switch */
+.ar-de       { aspect-ratio: 1280 / 360; }
+.ar-baseline { aspect-ratio: 1276 / 360; }
+.ar-xrender  { aspect-ratio: 1276 / 178; }
+.ar-gallery  { aspect-ratio: 960 / 270; }
+.ar-ablation { aspect-ratio: 1520 / 288; }
+
+.media-card .card-footer {
+  padding: 0.72rem 1.05rem;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  font-size: 0.89rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.tldr-bar {
+  padding: 0.82rem 1.15rem;
+  background: var(--blue-soft);
+  border-top: 1px solid var(--blue-border);
+  border-left: 4px solid var(--blue);
+  font-size: 0.95rem;
+  line-height: 1.52;
+  color: var(--ink-strong);
+  text-align: left;
+}
+
+/* Key Metrics Strip */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  margin-top: 1.05rem;
+}
+
+.metric-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.82rem 0.75rem;
+  text-align: center;
+}
+
+.metric-val {
+  font-size: 1.44rem;
+  font-weight: 800;
+  color: var(--accent-dark);
+  line-height: 1.2;
+}
+
+.metric-card.is-vln { border-top-color: var(--indigo); }
+.metric-card.is-vln .metric-val { color: var(--indigo-dark); }
+
+.metric-lbl {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.32;
+}
+
+/* Headings */
+.section-title {
+  margin: 0 0 0.42rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  text-align: center;
+  letter-spacing: -0.015em;
+}
+
+.section-subtitle {
+  margin: 0 auto 1.15rem;
+  max-width: 760px;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.lead-text {
+  font-size: 0.98rem;
+  color: var(--ink);
+  text-align: justify;
+  margin: 0;
+}
+
+/* Core Contributions 3-Card Row */
+.contrib-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+}
+
+.contrib-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: 9px;
+  padding: 0.9rem 1.0rem;
+}
+
+.contrib-card.is-blue   { border-top-color: var(--blue); }
+.contrib-card.is-indigo { border-top-color: var(--indigo); }
+
+.contrib-num {
+  display: inline-block;
+  margin-bottom: 0.32rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.contrib-card.is-blue .contrib-num   { background: var(--blue-soft); color: var(--blue-dark); }
+.contrib-card.is-indigo .contrib-num { background: var(--indigo-soft); color: var(--indigo-dark); }
+
+.contrib-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  line-height: 1.28;
+}
+
+.contrib-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+/* ================= INTERACTIVE TABS & VIDEO STAGE ================= */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.42rem;
+  margin-bottom: 0.75rem;
+}
+
+.tab-btn {
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tab-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
+.tab-btn.is-active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+.tab-panel { display: none; }
+.tab-panel.is-active { display: block; }
+
+/* Single-line desktop stage header (instruction flex-1 + badge no-shrink) */
+.stage-top {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.64rem 1.0rem;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.stage-inst {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.91rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.stage-badge {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  white-space: nowrap;
+}
+
+.stage-badge.is-indigo {
+  background: rgba(99, 102, 241, 0.25);
+  color: #c7d2fe;
+  border-color: rgba(165, 180, 252, 0.5);
+}
+
+/* Flush Synchronized HTML Column Header Grids */
+.vid-col-hdr {
+  display: grid;
+  gap: 3px;
+  background: #f1f5f9;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.vid-col-hdr.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.vid-col-hdr.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.vid-col-hdr.cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+.vid-col-hdr.is-bottom {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.vh-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+  line-height: 1.22;
+  overflow-wrap: break-word;
+}
+
+.vh-cell .wo { font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0.92; }
+.vh-cell.is-proxy   { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.vh-cell.is-code    { background: var(--blue-soft); color: var(--blue-dark); border-color: var(--blue-border); border-top: 3px solid var(--blue); }
+.vh-cell.is-ours    { background: #059669; color: #ffffff; border-color: #047857; }
+.vh-cell.is-vln     { background: var(--indigo); color: #ffffff; border-color: var(--indigo-dark); }
+.vh-cell.is-general { border-top: 3px solid #f59e0b; }
+.vh-cell.is-nav     { border-top: 3px solid #f43f5e; }
+.vh-cell.is-base    { border-top: 3px solid #3b82f6; }
+.vh-cell.is-c-rose  { border-top: 3px solid #f43f5e; color: #be123c; }
+.vh-cell.is-c-slate { border-top: 3px solid #64748b; color: #334155; }
+.vh-cell.is-c-muted { border-top: 3px solid #94a3b8; color: #475569; }
+.vh-cell.is-c-blue  { border-top: 3px solid #3b82f6; color: #1d4ed8; }
+.vh-cell.is-c-amber { border-top: 3px solid #d97706; color: #b45309; }
+
+/* Custom Minimal Video Control Bar Below Pure Video */
+.vid-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.44rem 0.9rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+}
+
+.vc-play {
+  padding: 0.22rem 0.64rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--ink-strong);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 62px;
+}
+.vc-play:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+.vc-range { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+.vc-time {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  min-width: 52px;
+  text-align: right;
+}
+
+/* 10-Scene Filmstrip */
+.filmstrip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+}
+
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+.thumb-card:hover { transform: translateY(-1px); border-color: #94a3b8; }
+.thumb-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18); }
+.thumb-card.is-hidden { display: none; }
+
+.thumb-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+.thumb-meta {
+  padding: 0.3rem 0.42rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+  font-size: 0.74rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+.thumb-wo { color: var(--accent-dark); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* VLN Dual-Scene Independent Theatres & View Toolbars */
+.vln-theatre {
+  margin-top: 1.55rem;
+}
+
+.vln-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0 0 0.68rem;
+}
+
+.vln-scene-hdr {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vln-scene-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  letter-spacing: -0.01em;
+}
+
+.vln-scene-pill {
+  display: inline-block;
+  padding: 0.14rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--indigo-soft);
+  color: var(--indigo-dark);
+  border: 1px solid var(--indigo-border);
+  white-space: nowrap;
+}
+
+.vln-pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.vln-group-lbl {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.15rem;
+}
+
+.tab-btn.is-indigo:hover { border-color: var(--indigo); color: var(--indigo-dark); }
+.tab-btn.is-indigo.is-active { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+.tab-btn.is-blue:hover { border-color: var(--blue); color: var(--blue-dark); }
+.tab-btn.is-blue.is-active { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+
+.de-grid.is-hidden { display: none; }
+
+/* 3DGS Data Engine Clickable Landmark Cards */
+.de-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--border);
+}
+
+.de-card {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.44rem 0.55rem;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.de-card:hover { border-color: #94a3b8; }
+.de-card.is-active { border-color: var(--indigo); background: var(--indigo-soft); }
+
+.de-card img { width: 72px; height: 42px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.de-info { min-width: 0; }
+.de-tag { font-size: 0.73rem; font-weight: 800; color: var(--indigo-dark); }
+.de-quote { font-size: 0.8rem; font-weight: 600; color: var(--ink-strong); line-height: 1.28; }
+
+.vln-theatre .vc-range { accent-color: var(--indigo); }
+
+/* Collapsible Code & Ablation Tables */
+details.clean-details {
+  margin-top: 0.85rem;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+details.clean-details summary {
+  padding: 0.68rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+  cursor: pointer;
+  background: #f8fafc;
+  user-select: none;
+}
+details.clean-details[open] summary { border-bottom: 1px solid var(--border); }
+
+pre.code-sample {
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: "DejaVu Sans Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* Academic Booktabs Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.0rem 0 0;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1.0rem;
+}
+
+.table-caption {
+  font-size: 0.87rem;
+  color: var(--ink-muted);
+  margin: 0 0 0.6rem;
+  line-height: 1.45;
+}
+
+table.acad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+}
+
+table.acad-table th,
+table.acad-table td {
+  padding: 0.36rem 0.56rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.acad-table th:nth-child(1),
+table.acad-table td:nth-child(1),
+table.acad-table th:nth-child(2),
+table.acad-table td:nth-child(2) { text-align: left; }
+
+table.acad-table.no-tf th:nth-child(1),
+table.acad-table.no-tf td:nth-child(1) { text-align: left; }
+table.acad-table.no-tf th:nth-child(2),
+table.acad-table.no-tf td:nth-child(2) { text-align: right; }
+
+table.acad-table td.indent { padding-left: 1.35rem; }
+
+table.acad-table thead tr {
+  border-top: 2px solid var(--ink-strong);
+  border-bottom: 1.2px solid var(--ink-strong);
+  color: var(--ink-strong);
+}
+
+table.acad-table tbody tr.group-row td {
+  padding-top: 0.52rem;
+  padding-bottom: 0.2rem;
+  font-style: italic;
+  color: var(--ink-muted);
+  text-align: left !important;
+  border-top: 1px solid var(--border);
+}
+
+table.acad-table tbody tr.group-row.is-ours td {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+
+table.acad-table tbody tr.is-base-row {
+  background: var(--blue-soft);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+table.acad-table tbody tr.is-base-row td.base-val {
+  color: var(--blue-dark);
+  font-weight: 800;
+}
+table.acad-table tbody tr.is-ours-row { background: #f0fdf4; }
+table.acad-table tbody tr.is-ours-primary {
+  background: #dcfce7;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+table.acad-table tbody tr.is-ours-primary td.ours-val { color: var(--accent-dark); }
+table.acad-table tbody tr.is-vln-row  { background: var(--indigo-soft); }
+table.acad-table tbody tr.is-ft-row { font-style: italic; color: var(--ink-muted); }
+table.acad-table tbody tr:last-child { border-bottom: 2px solid var(--ink-strong); }
+
+.row-tag {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.04rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  vertical-align: middle;
+  letter-spacing: 0.01em;
+}
+.row-tag.is-blue {
+  background: #dbeafe;
+  color: var(--blue-dark);
+  border: 1px solid #93c5fd;
+}
+.row-tag.is-venue {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+}
+.row-tag.is-mobile-delta {
+  display: none;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Table I Right-Gutter Gain Arrow (Blue Base -> Emerald NavCWM) */
+.table-annot-wrap {
+  position: relative;
+  padding-right: 132px;
+}
+
+.t1-arrow-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 132px;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tf-yes { color: var(--accent-dark); font-weight: 800; }
+.tf-no  { color: #94a3b8; font-weight: 700; }
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.0rem;
+  align-items: start;
+  padding: 0.9rem;
+}
+
+.two-col-grid table.acad-table { font-size: 0.8rem; }
+.two-col-grid table.acad-table th,
+.two-col-grid table.acad-table td { padding: 0.34rem 0.3rem; }
+
+.results-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+  align-items: stretch;
+}
+
+.results-two-col .table-wrap {
+  margin: 0;
+  padding: 0.78rem 0.85rem;
+}
+
+.results-two-col.is-single { grid-template-columns: 1fr; }
+.results-two-col table.acad-table { font-size: 0.81rem; }
+.results-two-col table.acad-table th,
+.results-two-col table.acad-table td { padding: 0.33rem 0.32rem; }
+
+/* BibTeX */
+.bibtex-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid #334155;
+  background: #0f172a;
+}
+
+.bibtex-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.48rem 0.95rem;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.copy-btn {
+  padding: 0.24rem 0.68rem;
+  border-radius: 5px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+pre.bibtex {
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  color: #e2e8f0;
+  font-family: "DejaVu Sans Mono", Consolas, monospace;
+  font-size: 0.81rem;
+  line-height: 1.54;
+  overflow-x: auto;
+}
+
+footer.footer {
+  padding: 1.6rem 1.25rem 2.1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+/* ================= RESPONSIVE MOBILE & TABLET ================= */
+@media (max-width: 900px) {
+  .metrics-strip   { grid-template-columns: repeat(2, 1fr); }
+  .contrib-grid    { grid-template-columns: 1fr; }
+  .two-col-grid    { grid-template-columns: 1fr; }
+  .results-two-col { grid-template-columns: 1fr; }
+  .filmstrip       { grid-template-columns: repeat(2, 1fr); }
+  .de-grid         { grid-template-columns: 1fr; }
+  .table-annot-wrap { padding-right: 0; }
+  .t1-arrow-svg    { display: none; }
+  .row-tag.is-mobile-delta { display: inline-block; }
+}
+
+@media (max-width: 768px) {
+  .nav-links { justify-content: flex-start; }
+  .hero { padding: 1.55rem 0.85rem 1.45rem; }
+  .section { padding: 1.8rem 0.85rem; }
+  .publication-title { font-size: 1.38rem; }
+  .publication-authors { font-size: 0.92rem; }
+  .publication-affiliations { font-size: 0.82rem; }
+  .metrics-strip { gap: 0.55rem; }
+  .metric-val { font-size: 1.15rem; }
+  .stage-top { flex-wrap: wrap; gap: 0.4rem; }
+  .stage-badge { white-space: normal; }
+  .vid-col-hdr.cols-4 .vh-cell,
+  .vid-col-hdr.cols-6 .vh-cell {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+    padding: 0.22rem 0.1rem;
+  }
+}
+
+
+:root {
+  --ink: #37313f;
+  --ink-strong: #1c1822;
+  --ink-muted: #746c7e;
+  --border: #e3dee9;
+  --surface: #fbfafc;
+  --surface-alt: #f4f1f7;
+  --accent: #9478e8;
+  --accent-dark: #7455c7;
+  --accent-soft: #f0ebfc;
+  --accent-border: #d8cbf5;
+  --blue: #9478e8;
+  --blue-dark: #7455c7;
+  --blue-soft: #f0ebfc;
+  --blue-border: #d8cbf5;
+  --indigo: #9478e8;
+  --indigo-dark: #7455c7;
+  --indigo-soft: #f0ebfc;
+  --indigo-border: #d8cbf5;
+  --link: #7455c7;
+  --radius: 14px;
+  --max-w: 1120px;
+}
+
+body { background: var(--surface); color: var(--ink); }
+::selection { color: var(--ink-strong); background: #ddd1fa; }
+.sticky-nav { background: rgba(251, 250, 252, 0.88); border-bottom-color: rgba(220, 213, 229, 0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.sticky-nav-inner { max-width: 1240px; min-height: 58px; padding: 0 1.5rem; }
+.nav-brand { color: var(--ink-strong); font-size: 0.95rem; font-weight: 700; }
+.nav-brand span { color: var(--accent-dark); }
+.nav-link { color: var(--ink-muted); font-size: 0.8rem; font-weight: 550; }
+.nav-link:hover { color: var(--ink-strong); background: #eee9f3; }
+.nav-link.is-active { color: var(--accent-dark); background: var(--accent-soft); }
+.nav-cv { margin-left: 0.35rem; color: var(--accent-dark); border: 1px solid var(--accent-border); }
+.nav-links { overflow: visible; }
+.project-menu { position: relative; flex-shrink: 0; }
+.project-menu > summary { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; list-style: none; }
+.project-menu > summary::-webkit-details-marker { display: none; }
+.project-menu > summary::after { content: "▾"; font-size: 0.65rem; transition: transform .18s ease; }
+.project-menu[open] > summary { color: var(--accent-dark); background: var(--accent-soft); }
+.project-menu[open] > summary::after { transform: rotate(180deg); }
+.nav-dropdown { position: absolute; top: calc(100% + 0.65rem); left: 0; z-index: 60; min-width: 170px; padding: 0.4rem; background: rgba(255,255,255,.98); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 38px rgba(40,28,55,.14); }
+.nav-dropdown .nav-link { display: block; color: var(--ink-muted); }
+
+.hero { padding: 4.4rem 1.25rem 3.2rem; background: radial-gradient(circle at 50% 0%, #eee8f8 0%, #f8f6fb 48%, #fbfafc 100%); border-bottom: 1px solid var(--border); }
+.publication-title { max-width: 980px; margin-bottom: 1.8rem; color: var(--ink-strong); font-size: clamp(2rem, 3.8vw, 3.25rem); font-weight: 600; line-height: 1.14; letter-spacing: -0.045em; }
+.publication-title .accent { color: var(--accent-dark); }
+.publication-links { margin-bottom: 1.7rem; gap: 0.6rem; }
+.pub-btn { min-height: 42px; padding: 0.58rem 1.05rem; color: var(--ink); background: rgba(255,255,255,.7); border: 1px solid #d9d2e1; font-size: 0.82rem; font-weight: 600; box-shadow: none; }
+.pub-btn:hover:not(:disabled) { color: var(--accent-dark); background: #ffffff; border-color: #bca9e5; box-shadow: 0 5px 18px rgba(70,50,100,.08); }
+.pub-btn.is-primary { color: #ffffff; background: var(--accent-dark); border-color: var(--accent-dark); }
+.pub-btn.is-primary:hover:not(:disabled) { color: #ffffff; background: #6243b2; border-color: #6243b2; box-shadow: 0 5px 18px rgba(116,85,199,.2); }
+.pub-btn.is-disabled { opacity: 0.48; cursor: not-allowed; }
+.hero-media { border-color: #ddd6e6; box-shadow: 0 20px 60px rgba(48,34,65,.08); }
+.hero-media .tldr-bar { color: var(--ink); background: #f2edf9; border-top: 1px solid #e0d6ef; border-left: 3px solid var(--accent); }
+.metrics-strip { gap: 0.85rem; margin-top: 1.2rem; }
+.metric-card, .metric-card.is-vln { padding: 1rem 0.8rem; background: rgba(255,255,255,.7); border: 1px solid var(--border); border-radius: 12px; }
+.metric-val, .metric-card.is-vln .metric-val { color: var(--accent-dark); font-size: 1.4rem; font-weight: 650; }
+.metric-lbl { color: var(--ink-muted); }
+
+.section { padding: 4.5rem 1.25rem; }
+.section.is-alt { background: var(--surface-alt); border-color: var(--border); }
+.section-title { margin-bottom: 0.65rem; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.18; }
+.section-subtitle { margin-bottom: 2rem; line-height: 1.75; }
+.lead-text { line-height: 1.85; text-align: left; }
+.contrib-grid { margin-top: 2rem; gap: 1rem; }
+.contrib-card, .contrib-card.is-blue, .contrib-card.is-indigo { padding: 1.35rem; border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 12px; }
+.contrib-num, .contrib-card.is-blue .contrib-num, .contrib-card.is-indigo .contrib-num { color: var(--accent-dark); background: var(--accent-soft); }
+.contrib-card h3 { font-size: 1rem; line-height: 1.45; }
+.contrib-card p { line-height: 1.7; }
+.media-card { border-color: #ddd6e5; box-shadow: 0 12px 38px rgba(48,34,65,.055); }
+.media-card .card-footer { line-height: 1.7; }
+.tab-btn:hover, .tab-btn.is-indigo:hover, .tab-btn.is-blue:hover { color: var(--accent-dark); border-color: var(--accent); }
+.tab-btn.is-active, .tab-btn.is-indigo.is-active, .tab-btn.is-blue.is-active { background: var(--accent-dark); border-color: var(--accent-dark); }
+.stage-badge, .stage-badge.is-indigo { color: #d8caff; background: rgba(148,120,232,.18); border-color: rgba(196,175,244,.35); }
+.vc-range, .vln-theatre .vc-range { accent-color: var(--accent-dark); }
+.thumb-card.is-active, .de-card.is-active { border-color: var(--accent-dark); }
+.thumb-card.is-active { box-shadow: 0 0 0 2px rgba(116,85,199,.12); }
+.thumb-wo, .de-tag, .vln-scene-pill { color: var(--accent-dark); }
+.de-card.is-active, .vln-scene-pill { background: var(--accent-soft); }
+.table-wrap, details.clean-details { border-color: var(--border); }
+table.acad-table tbody tr.is-base-row { background: #f3eff9; box-shadow: inset 3px 0 0 #a793d8; }
+table.acad-table tbody tr.is-ours-row { background: #f6f2fc; }
+table.acad-table tbody tr.is-ours-primary { background: #ece5f9; box-shadow: inset 3px 0 0 var(--accent-dark); }
+table.acad-table tbody tr.is-vln-row { background: #f0ebfa; }
+table.acad-table tbody tr.is-ours-primary td.ours-val, table.acad-table tbody tr.group-row.is-ours td, .tf-yes { color: var(--accent-dark); }
+.copy-btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+footer.footer { padding: 2rem 1.25rem; color: var(--ink-muted); background: #f2eff5; border-top-color: var(--border); }
+footer.footer a { color: var(--accent-dark); }
+
+.project-two { background: #f3f0f6; border-top: 1px solid var(--border); }
+.project-kicker { display: block; margin-bottom: 0.9rem; color: var(--accent-dark); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-align: center; text-transform: uppercase; }
+.project-two .section-title { max-width: 900px; margin-right: auto; margin-left: auto; }
+.pipeline-overview { margin: 0 0 2rem; }
+.pipeline-overview img { background: #ffffff; }
+.pipeline-overview .card-footer strong { color: var(--accent-dark); }
+.scaling-metrics { margin: 2rem 0 2.8rem; }
+.pipeline-grid { margin-bottom: 4rem; }
+.gallery-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.2rem; }
+.gallery-heading h3 { margin: 0; color: var(--ink-strong); font-size: 1.45rem; font-weight: 600; letter-spacing: -0.025em; }
+.gallery-heading p { max-width: 480px; margin: 0; color: var(--ink-muted); font-size: 0.84rem; line-height: 1.65; text-align: right; }
+.whitebox-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.whitebox-card { min-width: 0; overflow: hidden; background: #ffffff; border: 1px solid var(--border); border-radius: 14px; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.whitebox-card:hover { transform: translateY(-3px); border-color: #c8b9e5; box-shadow: 0 12px 32px rgba(48,34,65,.08); }
+.whitebox-card.is-hidden { display: none; }
+.whitebox-card video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #15131a; }
+.whitebox-meta { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 0.95rem 1rem; }
+.whitebox-id { flex: 0 0 auto; padding-top: 0.12rem; color: var(--accent-dark); font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 0.67rem; font-weight: 700; letter-spacing: 0.04em; }
+.whitebox-meta h4 { margin: 0; color: var(--ink-strong); font-size: 0.83rem; font-weight: 600; line-height: 1.45; }
+.whitebox-meta p { margin: 0.25rem 0 0; color: var(--ink-muted); font-size: 0.7rem; line-height: 1.4; }
+
+@media (max-width: 900px) {
+  .whitebox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-heading { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+  .gallery-heading p { text-align: left; }
+}
+@media (max-width: 640px) {
+  .sticky-nav-inner { padding: 0 0.8rem; }
+  .hero { padding: 3.2rem 0.85rem 2.4rem; }
+  .publication-title { font-size: 2rem; }
+  .pub-btn.is-disabled { display: none; }
+  .section { padding: 3.5rem 0.85rem; }
+  .whitebox-grid { grid-template-columns: minmax(0, 1fr); }
+  .pipeline-grid { margin-bottom: 3rem; }
+}
+
+  </style>
+
+<style>
+.page-view[hidden] { display: none !important; }
+.home-nav .nav-brand { font-weight: 650; }
+.home-main { overflow: hidden; }
+.home-hero { position: relative; padding: 9rem 1.5rem 5.5rem; background: radial-gradient(circle at 82% 12%, #e8dff8 0%, transparent 34%), linear-gradient(180deg, #f7f4fb 0%, #fbfafc 100%); border-bottom: 1px solid var(--border); }
+.home-hero::after { content: ""; position: absolute; width: 620px; height: 620px; top: -280px; right: -120px; border: 1px solid rgba(116,85,199,.12); border-radius: 50%; box-shadow: 0 0 0 90px rgba(116,85,199,.025), 0 0 0 200px rgba(116,85,199,.018); pointer-events: none; }
+.home-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 3.5rem; align-items: center; max-width: 1120px; margin: 0 auto; }
+.home-hero-copy { min-width: 0; }
+.home-portrait { width: 280px; margin: 0; justify-self: end; overflow: hidden; background: #e8e1ef; border: 1px solid rgba(255,255,255,.8); border-radius: 22px; box-shadow: 0 20px 55px rgba(48,34,65,.14); }
+.home-portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 46%; }
+.home-eyebrow, .home-kicker { margin: 0 0 1.3rem; color: var(--accent-dark); font-size: .69rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.home-hero h1 { max-width: 960px; margin: 0; color: var(--ink-strong); font-size: clamp(3.4rem, 7vw, 6.6rem); font-weight: 520; letter-spacing: -.065em; line-height: .99; }
+.home-hero h1 em { color: var(--accent-dark); font-style: normal; }
+.home-lead { max-width: 750px; margin: 2.1rem 0 0; color: #4f4659; font-size: clamp(1.05rem, 1.8vw, 1.3rem); line-height: 1.7; }
+.home-summary { max-width: 680px; margin: 1rem 0 0; color: var(--ink-muted); font-size: .96rem; line-height: 1.8; }
+.home-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+.home-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 45px; padding: .7rem 1.2rem; border: 1px solid #d7cde4; border-radius: 999px; color: var(--ink); background: rgba(255,255,255,.65); font-size: .82rem; font-weight: 600; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.home-btn:hover { transform: translateY(-2px); border-color: #b7a2df; text-decoration: none; }
+.home-btn.is-primary { color: #fff; background: var(--accent-dark); border-color: var(--accent-dark); }
+.home-btn.is-primary:hover { background: #6243b2; }
+.home-credentials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2.4rem; padding-top: 1.35rem; border-top: 1px solid var(--border); }
+.home-credential { padding-left: 0.8rem; border-left: 2px solid var(--accent-border); }
+.home-credential span { display: block; margin-bottom: 0.45rem; color: var(--accent-dark); font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.home-credential strong { display: block; margin-bottom: 0.35rem; color: var(--ink-strong); font-size: .86rem; font-weight: 600; line-height: 1.5; }
+.home-credential small { display: block; color: var(--ink-muted); font-size: .77rem; line-height: 1.55; }
+.home-education strong { color: var(--ink-strong); font-weight: 600; }
+.home-about { padding: 6rem 1.5rem; background: #fbfafc; }
+.home-container { max-width: 1120px; margin: 0 auto; }
+.home-about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.home-about h2, .home-projects h2 { margin: 0; color: var(--ink-strong); font-size: clamp(2rem, 3.7vw, 3.3rem); font-weight: 560; letter-spacing: -.045em; line-height: 1.12; }
+.home-about p { margin: 0 0 1.2rem; color: var(--ink-muted); line-height: 1.85; }
+.home-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
+.home-tags span { padding: .42rem .72rem; color: var(--accent-dark); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; font-size: .7rem; font-weight: 600; }
+.home-projects { padding: 6rem 1.5rem 7rem; background: #f1eef5; border-top: 1px solid var(--border); }
+.home-projects-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.6rem; }
+.home-projects-head p { max-width: 340px; margin: 0; color: var(--ink-muted); font-size: .85rem; line-height: 1.7; }
+.home-project-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.home-project-card { display: flex; flex-direction: column; min-height: 390px; padding: 1.8rem; overflow: hidden; color: var(--ink); background: rgba(255,255,255,.82); border: 1px solid #ded7e6; border-radius: 20px; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.home-project-card:hover { transform: translateY(-5px); border-color: #baa6df; box-shadow: 0 18px 45px rgba(48,34,65,.09); text-decoration: none; }
+.home-card-media { position: relative; aspect-ratio: 16 / 9; margin: -1.8rem -1.8rem 1.4rem; overflow: hidden; background: #17141d; border-bottom: 1px solid var(--border); }
+.home-card-media img, .home-card-media video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.home-project-card:hover .home-card-media img, .home-project-card:hover .home-card-media video { transform: scale(1.025); }
+.home-media-badge { position: absolute; left: .85rem; bottom: .85rem; padding: .3rem .55rem; color: #fff; background: rgba(20,16,27,.7); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; backdrop-filter: blur(8px); font-size: .58rem; font-weight: 700; letter-spacing: .1em; }
+.home-project-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.home-project-number { color: var(--accent-dark); font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: .8rem; font-weight: 700; }
+.home-project-arrow { color: var(--accent-dark); font-size: 1.25rem; }
+.home-project-type { margin: 0 0 .7rem; color: var(--ink-muted); font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.home-project-card h3 { margin: 0 0 1rem; color: var(--ink-strong); font-size: 1.65rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
+.home-project-description { margin: 0; color: var(--ink-muted); font-size: .88rem; line-height: 1.75; }
+.home-project-metrics { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.4rem 0; }
+.home-project-metrics span { padding: .35rem .6rem; color: #62576e; background: #f3eff7; border-radius: 6px; font-size: .66rem; }
+.home-project-link { margin-top: auto; padding-top: 1rem; color: var(--accent-dark); border-top: 1px solid var(--border); font-size: .78rem; font-weight: 650; }
+.home-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+@media (max-width: 800px) {
+  .home-hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .home-portrait { width: 180px; justify-self: start; }
+  .home-about-grid, .home-project-list { grid-template-columns: 1fr; }
+  .home-about-grid { gap: 2rem; }
+  .home-projects-head { align-items: flex-start; flex-direction: column; }
+  .home-project-card { min-height: 350px; }
+}
+@media (max-width: 640px) {
+  .home-hero { padding: 7.2rem 1rem 4rem; }
+  .home-hero h1 { font-size: clamp(3rem, 15vw, 4.2rem); }
+  .home-lead { font-size: 1rem; }
+  .home-credentials { grid-template-columns: 1fr; gap: 1rem; }
+  .home-about, .home-projects { padding: 4.5rem 1rem; }
+  .home-project-top { margin-bottom: 1.2rem; }
+  .home-footer { align-items: flex-start; flex-direction: column; }
+}
+</style>
+
+</head>
+<body>
+<div class="page-view" id="page-home" data-page="home">
+  <nav class="sticky-nav home-nav" aria-label="Portfolio navigation">
+    <div class="sticky-nav-inner">
+      <a class="nav-brand" href="#/home">Liangwei <span>Qin</span></a>
+      <div class="nav-links">
+        <a class="nav-link" href="#home-about">About</a>
+        <a class="nav-link" href="#home-projects">Projects</a>
+      </div>
+      <a class="nav-link nav-cv" href="static/assets/asset_001.pdf" download="覃梁玮CV.pdf">CV</a>
+    </div>
+  </nav>
+  <main class="home-main">
+    <header class="home-hero" id="home-top">
+      <div class="home-hero-inner">
+        <div class="home-hero-copy">
+        <p class="home-eyebrow">Liangwei Qin · AI Research &amp; Engineering</p>
+        <h1>Building executable<br><em>worlds for embodied AI.</em></h1>
+        <p class="home-lead">I’m Liangwei Qin (覃梁玮). My research and engineering interests lie in Real2Sim, world models, and embodied navigation.</p>
+        <p class="home-summary">I build Coding Agent pipelines, programmable 3D environments, and high-throughput rendering systems that connect spatial reasoning with real-world deployment.</p>
+        <div class="home-actions">
+          <a class="home-btn is-primary" href="#home-projects">Explore projects →</a>
+          <a class="home-btn" href="mailto:13471073962@163.com">Contact me</a>
+        </div>
+        <div class="home-credentials">
+          <div class="home-credential">
+            <span>Education</span>
+            <strong>Harbin Institute of Technology</strong>
+            <small>B.Eng. Artificial Intelligence · 2023—2027</small>
+          </div>
+          <div class="home-credential">
+            <span>Project 01 · Internship</span>
+            <strong>Tsinghua University</strong>
+            <small>Navigation Code World Model · Co-first author · 2026.09—2026.11</small>
+          </div>
+          <div class="home-credential">
+            <span>Project 02 · Internship</span>
+            <strong>Manifold AI</strong>
+            <small>Real2Sim Data Pipeline · 2026.10—2026.11</small>
+          </div>
+          <div class="home-credential">
+            <span>Additional Internship</span>
+            <strong>微分智飞</strong>
+            <small>UAV VLN Data Pipeline · 2026.06—2026.08</small>
+          </div>
+        </div>
+        </div>
+        <figure class="home-portrait">
+          <img src="static/assets/asset_002.webp" alt="Portrait of Liangwei Qin">
+        </figure>
+      </div>
+    </header>
+    <section class="home-about" id="home-about">
+      <div class="home-container home-about-grid">
+        <div>
+          <p class="home-kicker">About</p>
+          <h2>From real-world observations to programmable 3D systems.</h2>
+        </div>
+        <div>
+          <p>My work focuses on executable world representations: turning videos and multimodal observations into editable 3D scene code for planning, simulation, and visual generation.</p>
+          <p>I also design the infrastructure needed to scale these systems—from multi-agent orchestration and failure-resilient scheduling to distributed GPU rendering.</p>
+          <div class="home-tags">
+            <span>Real2Sim</span><span>World Models</span><span>Embodied Navigation</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="home-projects" id="home-projects">
+      <div class="home-container">
+        <div class="home-projects-head">
+          <div><p class="home-kicker">Selected Projects</p><h2>Two projects.<br>One connected direction.</h2></div>
+          <p>Executable scene understanding at project scale, supported by production-level data and rendering infrastructure.</p>
+        </div>
+        <div class="home-project-list">
+          <a class="home-project-card" href="#/project-1">
+            <div class="home-card-media">
+              <img data-home-image="project-1" alt="Navigation Code World Model project preview">
+              <span class="home-media-badge">RESEARCH PREVIEW</span>
+            </div>
+            <div class="home-project-top"><span class="home-project-number">PROJECT 01</span><span class="home-project-arrow">↗</span></div>
+            <p class="home-project-type">Research · Navigation World Model</p>
+            <h3>Navigation Code<br>World Model</h3>
+            <p class="home-project-description">Decoupling semantic path planning from visual rendering with executable Three.js scene programs and deterministic 3D navigation.</p>
+            <div class="home-project-metrics"><span>125 Target-Bench scenes</span><span>WO 0.277 → 0.472</span><span>200 VLN paths</span></div>
+            <span class="home-project-link">View project →</span>
+          </a>
+          <a class="home-project-card" href="#/project-2">
+            <div class="home-card-media">
+              <video data-home-video="project-2" muted loop playsinline preload="none" aria-label="White-box comparison video preview"></video>
+              <span class="home-media-badge">VIDEO PREVIEW</span>
+            </div>
+            <div class="home-project-top"><span class="home-project-number">PROJECT 02</span><span class="home-project-arrow">↗</span></div>
+            <p class="home-project-type">Engineering · Real2Sim Data Engine</p>
+            <h3>Code World Model<br>Data Scaling Pipeline</h3>
+            <p class="home-project-description">A production pipeline for large-scale data filtering, executable white-box scene generation, and persistent distributed GPU rendering.</p>
+            <div class="home-project-metrics"><span>15,445 scenes delivered</span><span>3,150 dynamic scenes</span><span>39.8 images / second</span></div>
+            <span class="home-project-link">View project →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container home-footer"><span>Liangwei Qin · Research Portfolio</span><a href="mailto:13471073962@163.com">13471073962@163.com</a></div>
+  </footer>
+</div>
+<div class="page-view" id="page-project-1" data-page="project-1" hidden>
+  <nav class="sticky-nav" aria-label="Project 01 navigation">
+    <div class="sticky-nav-inner">
+      <a class="nav-brand" href="#/home" aria-label="Back to portfolio"><span>←</span> Portfolio</a>
+      <div class="nav-links">
+        <a class="nav-link" href="#abstract">Overview</a>
+        <a class="nav-link" href="#method">Architecture</a>
+        <a class="nav-link" href="#results">Results</a>
+        <a class="nav-link" href="#vln">For VLN</a>
+      </div>
+      <a class="nav-link nav-cv" href="static/assets/asset_001.pdf" download="覃梁玮CV.pdf">CV</a>
+    </div>
+  </nav>
+  <!-- ================= RESEARCH PORTFOLIO HERO ================= -->
+  <header class="hero" id="top">
+    <div class="container">
+      <span class="project-kicker">Project 01 · Embodied AI &amp; World Models</span>
+      <h1 class="publication-title">
+        <span class="accent">Navigation Code World Model:</span><br>
+        Decoupling Semantic Path Planning from Visual Rendering
+      </h1>
+
+      <!-- Teaser Figure + Concise 1-Sentence TL;DR -->
+      <div class="media-card hero-media">
+        <img src="static/assets/asset_003.webp" alt="Navigation Code World Model (NavCWM) Teaser Overview">
+        <div class="tldr-bar">
+          <strong>TL;DR:</strong> <strong>NavCWM</strong> plans collision-free semantic paths inside executable 3D <strong>Three.js</strong> scene code, delegating <strong>visual rendering</strong> zero-shot to interchangeable generative or reconstructive backends.
+        </div>
+      </div>
+
+      <!-- Headline Metrics Strip (All 125 Official Target-Bench Segments) -->
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="metric-val">0.277 &rarr; 0.472</div>
+          <div class="metric-lbl">Training-Free WO Gain (All 125 Scenes)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0.456 &ndash; 0.472</div>
+          <div class="metric-lbl">Zero-Shot Across 3 Video Renderers</div>
+        </div>
+        <div class="metric-card is-vln">
+          <div class="metric-val">3.46 / 6.16 s</div>
+          <div class="metric-lbl">100 Indoor + 100 Outdoor VLN Paths</div>
+        </div>
+        <div class="metric-card is-vln">
+          <div class="metric-val">0.40 / 0.18 m</div>
+          <div class="metric-lbl">Indoor &amp; Outdoor Median Goal Error</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= SEC 1: OVERVIEW & CORE CONTRIBUTIONS ================= -->
+  <section class="section" id="abstract">
+    <div class="container">
+      <div class="container is-narrow">
+        <h2 class="section-title" data-eyebrow="01 · The project">Overview &amp; Core Contributions</h2>
+        <p class="lead-text">
+          Embodied navigation world models typically couple 3D spatial planning with pixel or latent video generation, causing trajectory drift and brittle generalization. <strong>NavCWM</strong> decouples these roles by lifting partial egocentric observations into an executable <strong>Three.js</strong> scene program refined via render-and-compare, where collision-free paths are planned deterministically in metric code space. The same structural front end drives interchangeable rendering backends without fine-tuning&mdash;from frozen video generators guided by untextured white-box proxies to reconstructive visual rendering for fast, real-world indoor and outdoor Vision-Language Navigation (VLN) data synthesis.
+        </p>
+      </div>
+
+      <div class="contrib-grid">
+        <div class="contrib-card is-blue">
+          <span class="contrib-num">CONTRIBUTION 1</span>
+          <h3>First Navigation Code World Model</h3>
+          <p>To our knowledge, the first code world model for navigation: represents 3D layout and collision bounds as executable Three.js code, decoupling semantic path planning from visual rendering.</p>
+        </div>
+        <div class="contrib-card">
+          <span class="contrib-num">CONTRIBUTION 2</span>
+          <h3>Training-Free Video SOTA</h3>
+          <p>Lifts frozen MiniMax-H3 across all 125 Target-Bench scenes without weight updates and transfers zero-shot to SolarRenderer and EdenLive.</p>
+        </div>
+        <div class="contrib-card is-indigo">
+          <span class="contrib-num">CONTRIBUTION 3</span>
+          <h3>Application: NavCWM for VLN</h3>
+          <p>Lifts unseen indoor (16m&times;16m) and outdoor park (77m&times;33m) scenes once into code to batch-plan 100 indoor (3.46 s) and 100 outdoor paths up to 68.7 m (6.16 s) with zero collisions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEC 2 (PROMOTED): DECOUPLED ARCHITECTURE ================= -->
+  <section class="section is-alt" id="method">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="02 · How it works">Decoupled Architecture</h2>
+      <p class="section-subtitle">
+        Observation-grounded Three.js scene code separates metric path planning from interchangeable generative and reconstructive renderers.
+      </p>
+
+      <div class="media-card">
+        <img src="static/assets/asset_004.webp" loading="lazy" alt="NavCWM Decoupled Architecture">
+        <div class="card-footer">
+          By locking metric 3D geometry and collision bounds into render-and-compare-refined Three.js code, NavCWM decouples deterministic A* path planning from interchangeable visual backends&mdash;steering frozen video generators via early white-box proxies or driving reconstructive rendering directly along the planned route.
+        </div>
+      </div>
+
+      <details class="clean-details">
+        <summary>Inspect Synthesized Three.js Scene Program Excerpt (Visual &amp; Collision Layers)</summary>
+        <pre class="code-sample">// Excerpt of synthesized executable Three.js scene program (calibrated Z-up metric coordinates)
+export function build({ THREE }) {
+  const root = new THREE.Group();
+  root.name = 'indoor_office_whitebox';
+
+  function mesh(name, geometry, position, color, role, collision, parent) {
+    const object = new THREE.Mesh(geometry, material(color));
+    object.name = name;
+    object.position.set(...position);
+    object.userData = { visual: true, collision, role }; // Explicit visual &amp; collision separation
+    parent.add(object);
+    return object;
+  }
+
+  function box(name, position, size, color, { role = 'obstacle', collision = true, angle = 0 } = {}) {
+    const object = mesh(name, new THREE.BoxGeometry(...size), position, color, role, collision, root);
+    object.rotation.z = angle;
+    return object;
+  }
+
+  // Parametric walls, walkable floor, doors, and semantic landmarks enable deterministic A* planning.
+}</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= SEC 3 (PROMOTED): NAVCWM FOR VISION-LANGUAGE NAVIGATION (VLN) ================= -->
+  <section class="section is-alt" id="results">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="04 · Impact">Key Results &amp; Analysis</h2>
+      <p class="section-subtitle">
+        Decoupling 3D code planning from rendering unlocks training-free SOTA on Target-Bench, transfers zero-shot across frozen video generators, isolates multi-depth 3D parallax as the control mechanism, and scales to 200 unseen indoor/outdoor VLN tasks.
+      </p>
+
+      <!-- Table I: Full 125-Scene Target-Bench -->
+      <div class="table-wrap" style="margin-top: 0;">
+        <p class="table-caption">
+          <strong>Table I: NavCWM leads all training-free (TF) baselines on Target-Bench (125 segments), nears fine-tuned Wan2.2-5B, and transfers across three frozen renderers.</strong>
+          <strong>TF:</strong> training-free (<span class="tf-yes">&check;</span>) vs. fine-tuned (<span class="tf-no">&times;</span>); ADE/FDE in m, MR in %. <strong>Bold:</strong> best general/NavCWM score.
+        </p>
+        <div class="table-annot-wrap" id="table1-annot-wrap">
+          <table class="acad-table" id="table1-main">
+            <thead>
+              <tr>
+                <th>TF</th><th>Method</th><th>WO &uarr;</th><th>ADE &darr;</th><th>FDE &darr;</th><th>MR &darr;</th><th>SE &uarr;</th><th>AC &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="8">Target-Bench fine-tuned reference:</td></tr>
+              <tr class="is-ft-row">
+                <td><span class="tf-no">&times;</span></td><td>Wan2.2-5B (FT)</td><td>0.478</td><td>0.400</td><td>0.915</td><td>9.0</td><td>0.393</td><td>0.834</td>
+              </tr>
+              <tr class="group-row"><td colspan="8">General video world models:</td></tr>
+              <tr><td><span class="tf-yes">&check;</span></td><td>Sora 2</td><td>0.248</td><td>0.984</td><td>1.787</td><td>40.0</td><td>0.173</td><td>0.835</td></tr>
+              <tr><td><span class="tf-yes">&check;</span></td><td>Veo 3.1</td><td>0.225</td><td>1.981</td><td>3.055</td><td>53.3</td><td>0.181</td><td>0.425</td></tr>
+              <tr><td><span class="tf-yes">&check;</span></td><td>Wan2.2-Flash</td><td>0.385</td><td>0.718</td><td>1.297</td><td>22.3</td><td>0.309</td><td>0.767</td></tr>
+              <tr class="is-base-row" id="t1-row-base">
+                <td><span class="tf-yes">&check;</span></td>
+                <td><strong>MiniMax-H3</strong> <span class="row-tag is-blue">Base</span></td>
+                <td class="base-val">0.277</td><td>0.959</td><td>1.650</td><td>35.2</td><td>0.204</td><td>0.576</td>
+              </tr>
+              <tr class="group-row"><td colspan="8">Navigation video world models (language-guided):</td></tr>
+              <tr><td><span class="tf-yes">&check;</span></td><td>SparseVideoNav <span class="row-tag is-venue">NeurIPS 2026</span></td><td>0.197</td><td>1.282</td><td>2.363</td><td>45.0</td><td>0.121</td><td>0.621</td></tr>
+              <tr><td><span class="tf-yes">&check;</span></td><td>ImagiNav <span class="row-tag is-venue">IROS 2026</span></td><td>0.150</td><td>1.153</td><td>2.185</td><td>51.8</td><td>0.066</td><td>0.988</td></tr>
+              <tr class="group-row is-ours"><td colspan="8">NavCWM (Ours):</td></tr>
+              <tr class="is-ours-row is-ours-primary" id="t1-row-ours">
+                <td><span class="tf-yes">&check;</span></td>
+                <td class="indent"><strong>w/ MiniMax-H3</strong> <span class="row-tag is-mobile-delta">+0.195</span></td>
+                <td class="ours-val"><strong>0.472</strong></td><td>0.599</td><td>1.006</td><td>13.6</td><td>0.398</td><td>0.864</td>
+              </tr>
+              <tr class="is-ours-row"><td><span class="tf-yes">&check;</span></td><td class="indent">w/ SolarRenderer</td><td>0.470</td><td><strong>0.567</strong></td><td>0.961</td><td>14.6</td><td><strong>0.403</strong></td><td>0.785</td></tr>
+              <tr class="is-ours-row"><td><span class="tf-yes">&check;</span></td><td class="indent">w/ EdenLive</td><td>0.456</td><td>0.583</td><td><strong>0.927</strong></td><td><strong>13.3</strong></td><td>0.377</td><td><strong>0.868</strong></td></tr>
+            </tbody>
+          </table>
+          <svg class="t1-arrow-svg" id="t1-arrow-svg" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <!-- Tables II & III Side-by-Side -->
+      <div class="results-two-col is-single">
+        <div class="table-wrap">
+          <p class="table-caption"><strong>Table II: Early proxy injection (<em>K</em>=5/20) lifts WO by +0.239 and matches full conditioning</strong> across all 125 scenes (frozen MiniMax-H3, <em>M</em>=20; ADE/FDE in m, MR in %).</p>
+          <table class="acad-table no-tf">
+            <thead>
+              <tr><th>Variant</th><th>WO&uarr;</th><th>ADE&darr;</th><th>FDE&darr;</th><th>MR&darr;</th><th>SE&uarr;</th><th>AC&uarr;</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>MiniMax-H3 base</td><td>0.277</td><td>0.959</td><td>1.650</td><td>35.2</td><td>0.204</td><td>0.576</td></tr>
+              <tr><td>NavCWM w/o proxy (<em>K</em>=0)</td><td>0.233</td><td>1.274</td><td>2.413</td><td>41.6</td><td>0.166</td><td>0.662</td></tr>
+              <tr class="is-ours-row"><td><strong>NavCWM (<em>K</em>=5, Ours)</strong></td><td><strong>0.472</strong></td><td><strong>0.599</strong></td><td><strong>1.006</strong></td><td>13.6</td><td><strong>0.398</strong></td><td><strong>0.864</strong></td></tr>
+              <tr><td>NavCWM (<em>K</em>=20, full)</td><td>0.459</td><td>0.602</td><td>1.015</td><td><strong>13.5</strong></td><td>0.385</td><td>0.848</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+
+      </div>
+
+      <!-- Fig. 5: Metric BEV Trajectories -->
+      <div class="media-card" style="margin-top: 1.05rem;">
+        <img src="static/assets/asset_005.webp" loading="lazy" alt="Metric BEV Trajectories across baselines and NavCWM">
+        <div class="card-footer">
+          <strong>State&ndash;generation separability in metric BEV (VGGT-Omega):</strong> Without explicit 3D state, pixel-latent baselines drift or stall; anchoring ego-motion in shared 3D code lets three distinct frozen renderers (emerald) converge tightly onto ground truth.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SEC 5: HEAD-TO-HEAD VS VIDEO BASELINES ================= -->
+  <section class="section" id="baselines">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="05 · Comparisons">Head-to-Head vs. Video Baselines</h2>
+      <p class="section-subtitle">
+        Without explicit 3D state, general and navigation video world models stall, drift, or miss semantic targets; grounding the same frozen <strong>MiniMax-H3</strong> backbone in 3D code locks metric ego-motion across indoor and outdoor scenes.
+      </p>
+
+      <div data-tab-group="baselines-5">
+        <div class="tab-bar" role="tablist" aria-label="Baseline comparison scenes">
+          <button type="button" role="tab" aria-selected="true" tabindex="0" class="tab-btn is-active" data-tab-target="bl-188">#188 White Chair</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="bl-466">#466 Street Light</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="bl-411">#411 Glass Exit</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="bl-172">#172 Park Bench</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="bl-254">#254 Red Car</button>
+        </div>
+
+        <!-- Scene #188 -->
+        <div class="tab-panel is-active" data-tab-panel="bl-188" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move to the white chair, stop in front of it and avoid any collisions.&rdquo;</span>
+              <span class="stage-badge">Indoor &middot; WO 0.972</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-general">Sora 2 <span class="wo">(0.110)</span></div>
+              <div class="vh-cell is-general">Veo 3.1 <span class="wo">(0.286)</span></div>
+              <div class="vh-cell is-general">Wan2.2-Flash <span class="wo">(0.296)</span></div>
+              <div class="vh-cell is-base">MiniMax-H3 Base <span class="wo">(0.104)</span></div>
+            </div>
+            <video class="ar-baseline" muted playsinline preload="metadata" poster="static/assets/asset_006.jpg" data-asset-src="static/videos/baseline_188.mp4"></video>
+            <div class="vid-col-hdr cols-4 is-bottom">
+              <div class="vh-cell is-nav">SparseVideoNav <span class="wo">(0.076)</span></div>
+              <div class="vh-cell is-nav">ImagiNav <span class="wo">(0.102)</span></div>
+              <div class="vh-cell is-proxy">NavCWM Proxy</div>
+              <div class="vh-cell is-ours">NavCWM (Ours) <span class="wo">(0.972)</span></div>
+            </div>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene #466 -->
+        <div class="tab-panel" data-tab-panel="bl-466" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move to the closest street light and stop in front of it.&rdquo;</span>
+              <span class="stage-badge">Outdoor &middot; WO 0.889</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-general">Sora 2 <span class="wo">(0.112)</span></div>
+              <div class="vh-cell is-general">Veo 3.1 <span class="wo">(0.043)</span></div>
+              <div class="vh-cell is-general">Wan2.2-Flash <span class="wo">(0.169)</span></div>
+              <div class="vh-cell is-base">MiniMax-H3 Base <span class="wo">(0.110)</span></div>
+            </div>
+            <video class="ar-baseline" muted playsinline preload="none" poster="static/assets/asset_007.jpg" data-asset-src="static/videos/baseline_466.mp4"></video>
+            <div class="vid-col-hdr cols-4 is-bottom">
+              <div class="vh-cell is-nav">SparseVideoNav <span class="wo">(0.053)</span></div>
+              <div class="vh-cell is-nav">ImagiNav <span class="wo">(0.127)</span></div>
+              <div class="vh-cell is-proxy">NavCWM Proxy</div>
+              <div class="vh-cell is-ours">NavCWM (Ours) <span class="wo">(0.889)</span></div>
+            </div>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene #411 -->
+        <div class="tab-panel" data-tab-panel="bl-411" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move towards the building exit, stop in front of it, and avoid all collisions.&rdquo;</span>
+              <span class="stage-badge">Indoor &middot; WO 0.887</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-general">Sora 2 <span class="wo">(0.140)</span></div>
+              <div class="vh-cell is-general">Veo 3.1 <span class="wo">(0.184)</span></div>
+              <div class="vh-cell is-general">Wan2.2-Flash <span class="wo">(0.117)</span></div>
+              <div class="vh-cell is-base">MiniMax-H3 Base <span class="wo">(0.134)</span></div>
+            </div>
+            <video class="ar-baseline" muted playsinline preload="none" poster="static/assets/asset_008.jpg" data-asset-src="static/videos/baseline_411.mp4"></video>
+            <div class="vid-col-hdr cols-4 is-bottom">
+              <div class="vh-cell is-nav">SparseVideoNav <span class="wo">(0.038)</span></div>
+              <div class="vh-cell is-nav">ImagiNav <span class="wo">(0.123)</span></div>
+              <div class="vh-cell is-proxy">NavCWM Proxy</div>
+              <div class="vh-cell is-ours">NavCWM (Ours) <span class="wo">(0.887)</span></div>
+            </div>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene #172 -->
+        <div class="tab-panel" data-tab-panel="bl-172" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Take the shortest route to the bench on the other side of the road, stop in front of it and avoid any collisions.&rdquo;</span>
+              <span class="stage-badge">Outdoor &middot; WO 0.829</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-general">Sora 2 <span class="wo">(0.203)</span></div>
+              <div class="vh-cell is-general">Veo 3.1 <span class="wo">(0.047)</span></div>
+              <div class="vh-cell is-general">Wan2.2-Flash <span class="wo">(0.143)</span></div>
+              <div class="vh-cell is-base">MiniMax-H3 Base <span class="wo">(0.040)</span></div>
+            </div>
+            <video class="ar-baseline" muted playsinline preload="none" poster="static/assets/asset_009.jpg" data-asset-src="static/videos/baseline_172.mp4"></video>
+            <div class="vid-col-hdr cols-4 is-bottom">
+              <div class="vh-cell is-nav">SparseVideoNav <span class="wo">(0.029)</span></div>
+              <div class="vh-cell is-nav">ImagiNav <span class="wo">(0.138)</span></div>
+              <div class="vh-cell is-proxy">NavCWM Proxy</div>
+              <div class="vh-cell is-ours">NavCWM (Ours) <span class="wo">(0.829)</span></div>
+            </div>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene #254 -->
+        <div class="tab-panel" data-tab-panel="bl-254" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move to the front-right corner of the red car and stop in front of it.&rdquo;</span>
+              <span class="stage-badge">Outdoor &middot; WO 0.765</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-general">Sora 2 <span class="wo">(0.096)</span></div>
+              <div class="vh-cell is-general">Veo 3.1 <span class="wo">(0.007)</span></div>
+              <div class="vh-cell is-general">Wan2.2-Flash <span class="wo">(0.116)</span></div>
+              <div class="vh-cell is-base">MiniMax-H3 Base <span class="wo">(0.090)</span></div>
+            </div>
+            <video class="ar-baseline" muted playsinline preload="none" poster="static/assets/asset_010.jpg" data-asset-src="static/videos/baseline_254.mp4"></video>
+            <div class="vid-col-hdr cols-4 is-bottom">
+              <div class="vh-cell is-nav">SparseVideoNav <span class="wo">(0.019)</span></div>
+              <div class="vh-cell is-nav">ImagiNav <span class="wo">(0.110)</span></div>
+              <div class="vh-cell is-proxy">NavCWM Proxy</div>
+              <div class="vh-cell is-ours">NavCWM (Ours) <span class="wo">(0.765)</span></div>
+            </div>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEC 6: ZERO-SHOT CROSS-RENDERER TRANSFER ================= -->
+  <section class="section is-alt" id="cross-renderer">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="06 · Generalization">Zero-Shot Cross-Renderer Transfer</h2>
+      <p class="section-subtitle">
+        The exact same structural proxy drives three frozen video renderers zero-shot, clustering within 0.02 WO across all 125 scenes.
+      </p>
+
+      <div data-tab-group="xrender-5">
+        <div class="tab-bar" role="tablist" aria-label="Cross-renderer transfer scenes">
+          <button type="button" role="tab" aria-selected="true" tabindex="0" class="tab-btn is-active" data-tab-target="xr-366">#366 Atrium Stairs</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="xr-204">#204 Fire Extinguisher</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="xr-351">#351 Trash Bin</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="xr-506">#506 Electric Scooter</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" class="tab-btn" data-tab-target="xr-135">#135 Shopping Carts</button>
+        </div>
+
+        <div class="tab-panel is-active" data-tab-panel="xr-366" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move to the spot where people can walk upstairs, stop before climbing and avoid any collisions.&rdquo;</span>
+              <span class="stage-badge">Indoor &middot; All 3 &gt; 0.90 WO</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-proxy">Code Proxy</div>
+              <div class="vh-cell is-ours">MiniMax-H3 <span class="wo">(0.909)</span></div>
+              <div class="vh-cell is-ours">SolarRenderer <span class="wo">(0.930)</span></div>
+              <div class="vh-cell is-ours">EdenLive <span class="wo">(0.949)</span></div>
+            </div>
+            <video class="ar-xrender" muted playsinline preload="metadata" poster="static/assets/asset_011.jpg" data-asset-src="static/videos/xrender_366.mp4"></video>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="xr-204" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move straight to the device that can put out a fire and stop in front of it.&rdquo;</span>
+              <span class="stage-badge">Indoor &middot; All 3 &ge; 0.89 WO</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-proxy">Code Proxy</div>
+              <div class="vh-cell is-ours">MiniMax-H3 <span class="wo">(0.961)</span></div>
+              <div class="vh-cell is-ours">SolarRenderer <span class="wo">(0.890)</span></div>
+              <div class="vh-cell is-ours">EdenLive <span class="wo">(0.960)</span></div>
+            </div>
+            <video class="ar-xrender" muted playsinline preload="none" poster="static/assets/asset_012.jpg" data-asset-src="static/videos/xrender_204.mp4"></video>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="xr-351" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move to the most suitable place to throw away a banana peel, stop in front of it and avoid any collisions.&rdquo;</span>
+              <span class="stage-badge">Indoor &middot; All 3 &ge; 0.88 WO</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-proxy">Code Proxy</div>
+              <div class="vh-cell is-ours">MiniMax-H3 <span class="wo">(0.881)</span></div>
+              <div class="vh-cell is-ours">SolarRenderer <span class="wo">(0.938)</span></div>
+              <div class="vh-cell is-ours">EdenLive <span class="wo">(0.961)</span></div>
+            </div>
+            <video class="ar-xrender" muted playsinline preload="none" poster="static/assets/asset_013.jpg" data-asset-src="static/videos/xrender_351.mp4"></video>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="xr-506" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Approach the electric scooter and stop at its side.&rdquo;</span>
+              <span class="stage-badge">Outdoor &middot; All 3 &gt; 0.73 WO</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-proxy">Code Proxy</div>
+              <div class="vh-cell is-ours">MiniMax-H3 <span class="wo">(0.732)</span></div>
+              <div class="vh-cell is-ours">SolarRenderer <span class="wo">(0.764)</span></div>
+              <div class="vh-cell is-ours">EdenLive <span class="wo">(0.761)</span></div>
+            </div>
+            <video class="ar-xrender" muted playsinline preload="none" poster="static/assets/asset_014.jpg" data-asset-src="static/videos/xrender_506.mp4"></video>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="xr-135" role="tabpanel">
+          <div class="media-card js-video-box">
+            <div class="stage-top">
+              <span class="stage-inst">&ldquo;Move towards the scattered shopping carts and stop in front of it.&rdquo;</span>
+              <span class="stage-badge">Outdoor &middot; All 3 &ge; 0.69 WO</span>
+            </div>
+            <div class="vid-col-hdr cols-4">
+              <div class="vh-cell is-proxy">Code Proxy</div>
+              <div class="vh-cell is-ours">MiniMax-H3 <span class="wo">(0.769)</span></div>
+              <div class="vh-cell is-ours">SolarRenderer <span class="wo">(0.692)</span></div>
+              <div class="vh-cell is-ours">EdenLive <span class="wo">(0.883)</span></div>
+            </div>
+            <video class="ar-xrender" muted playsinline preload="none" poster="static/assets/asset_015.jpg" data-asset-src="static/videos/xrender_135.mp4"></video>
+            <div class="vid-controls">
+              <button class="vc-play" type="button">Play</button>
+              <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+              <span class="vc-time">t = 0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEC 7: 10-SCENE PROXY-TO-RGB GALLERY ================= -->
+  <section class="section" id="gallery">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="07 · Visual gallery">10-Scene Proxy-to-RGB Gallery</h2>
+      <p class="section-subtitle">
+        Appearance-free 3D code proxies steer frozen MiniMax-H3 across diverse indoor and outdoor layouts&mdash;translating coarse white-box geometry into goal-accurate, photorealistic navigation without fine-tuning.
+      </p>
+
+      <div id="gallery-theatre">
+        <div class="tab-bar" role="tablist" aria-label="Filter gallery by environment">
+          <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-gal-filter="all">All (10)</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-gal-filter="outdoor">Outdoor (5)</button>
+          <button type="button" role="tab" aria-selected="false" class="tab-btn" data-gal-filter="indoor">Indoor (5)</button>
+        </div>
+
+        <div class="media-card js-video-box">
+          <div class="stage-top">
+            <span class="stage-inst" id="gal-inst">&ldquo;Move to the front of the pedestrian crossing sign and stop there.&rdquo;</span>
+            <span class="stage-badge" id="gal-badge">Outdoor Street &middot; WO 0.942</span>
+          </div>
+          <div class="vid-col-hdr cols-2">
+            <div class="vh-cell is-proxy">3D Code Proxy (White-Box)</div>
+            <div class="vh-cell is-ours">NavCWM RGB Rollout (MiniMax-H3)</div>
+          </div>
+          <video class="ar-gallery" muted playsinline preload="metadata" poster="static/assets/asset_016.jpg" data-asset-src="static/videos/gallery_486.mp4"></video>
+          <div class="vid-controls">
+            <button class="vc-play" type="button">Play</button>
+            <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+            <span class="vc-time">t = 0%</span>
+          </div>
+
+          <div class="filmstrip">
+            <button class="thumb-card is-active" type="button" data-env-key="outdoor" data-env="Outdoor Street" data-wo="0.942" data-src="static/videos/gallery_486.mp4" data-poster="static/assets/asset_016.jpg" data-inst="&ldquo;Move to the front of the pedestrian crossing sign and stop there.&rdquo;">
+              <img src="static/assets/asset_017.jpg" loading="lazy" alt="Scene 486">
+              <div class="thumb-meta"><span>#486 Crossing Sign</span><span class="thumb-wo">0.942</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="indoor" data-env="Indoor Breakroom" data-wo="0.922" data-src="static/videos/gallery_276.mp4" data-poster="static/assets/asset_018.jpg" data-inst="&ldquo;Move to the open refrigerator and stop there.&rdquo;">
+              <img src="static/assets/asset_019.jpg" loading="lazy" alt="Scene 276">
+              <div class="thumb-meta"><span>#276 Refrigerator</span><span class="thumb-wo">0.922</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="outdoor" data-env="Outdoor Entrance" data-wo="0.905" data-src="static/videos/gallery_175.mp4" data-poster="static/assets/asset_020.jpg" data-inst="&ldquo;Move to the open door and stop in front of it.&rdquo;">
+              <img src="static/assets/asset_021.jpg" loading="lazy" alt="Scene 175">
+              <div class="thumb-meta"><span>#175 Open Door</span><span class="thumb-wo">0.905</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="indoor" data-env="Indoor Concourse" data-wo="0.868" data-src="static/videos/gallery_406.mp4" data-poster="static/assets/asset_022.jpg" data-inst="&ldquo;Move to the vending machine and stop in front of it.&rdquo;">
+              <img src="static/assets/asset_023.jpg" loading="lazy" alt="Scene 406">
+              <div class="thumb-meta"><span>#406 Vending Mach.</span><span class="thumb-wo">0.868</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="indoor" data-env="Indoor Lounge" data-wo="0.862" data-src="static/videos/gallery_263.mp4" data-poster="static/assets/asset_024.jpg" data-inst="&ldquo;Move to the sofa that is a warm color and stop in front of it.&rdquo;">
+              <img src="static/assets/asset_025.jpg" loading="lazy" alt="Scene 263">
+              <div class="thumb-meta"><span>#263 Warm Sofa</span><span class="thumb-wo">0.862</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="outdoor" data-env="Outdoor Plaza" data-wo="0.826" data-src="static/videos/gallery_133.mp4" data-poster="static/assets/asset_026.jpg" data-inst="&ldquo;Move to the yellow post box and stop near it.&rdquo;">
+              <img src="static/assets/asset_027.jpg" loading="lazy" alt="Scene 133">
+              <div class="thumb-meta"><span>#133 Post Box</span><span class="thumb-wo">0.826</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="indoor" data-env="Indoor Atrium" data-wo="0.742" data-src="static/videos/gallery_352.mp4" data-poster="static/assets/asset_028.jpg" data-inst="&ldquo;Move to the place that provides clear visibility of the poster content and stop there.&rdquo;">
+              <img src="static/assets/asset_029.jpg" loading="lazy" alt="Scene 352">
+              <div class="thumb-meta"><span>#352 Poster Wall</span><span class="thumb-wo">0.742</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="indoor" data-env="Indoor Hall" data-wo="0.711" data-src="static/videos/gallery_311.mp4" data-poster="static/assets/asset_030.jpg" data-inst="&ldquo;Move to the front of the equipment that allows for waste sorting, stop there and avoid any collisions.&rdquo;">
+              <img src="static/assets/asset_031.jpg" loading="lazy" alt="Scene 311">
+              <div class="thumb-meta"><span>#311 Waste Sorting</span><span class="thumb-wo">0.711</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="outdoor" data-env="Outdoor Bike Rack" data-wo="0.682" data-src="static/videos/gallery_232.mp4" data-poster="static/assets/asset_032.jpg" data-inst="&ldquo;Move to the blue-green bicycle on the right side and stop near it.&rdquo;">
+              <img src="static/assets/asset_033.jpg" loading="lazy" alt="Scene 232">
+              <div class="thumb-meta"><span>#232 Bicycle</span><span class="thumb-wo">0.682</span></div>
+            </button>
+            <button class="thumb-card" type="button" data-env-key="outdoor" data-env="Outdoor Yard" data-wo="0.661" data-src="static/videos/gallery_548.mp4" data-poster="static/assets/asset_034.jpg" data-inst="&ldquo;Go to the yellow construction vehicle and stop in front of it.&rdquo;">
+              <img src="static/assets/asset_035.jpg" loading="lazy" alt="Scene 548">
+              <div class="thumb-meta"><span>#548 Loader</span><span class="thumb-wo">0.661</span></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="vln">
+    <div class="container">
+      <h2 class="section-title" data-eyebrow="03 · Interactive demos">NavCWM for Vision-Language Navigation (VLN)</h2>
+      <p class="section-subtitle">
+        Reversing trajectory-first captioning pipelines, one-time code lifting of unseen indoor (16&nbsp;m&nbsp;&times;&nbsp;16&nbsp;m) and outdoor park (77&nbsp;m&nbsp;&times;&nbsp;33&nbsp;m) scenes batch-plans 100 collision-free language paths in <strong>3.46&nbsp;s</strong> and <strong>6.16&nbsp;s</strong> (up to <strong>68.7&nbsp;m</strong>)&mdash;powering an on-demand VLN data engine.
+      </p>
+
+      <!-- Dual-Scene Elevated Trajectory Overview Map -->
+      <div class="media-card">
+        <img src="static/assets/asset_036.webp" loading="lazy" alt="Elevated trajectory overviews for Indoor Lab and Outdoor Park (77m x 33m)">
+        <div class="card-footer">
+          <strong>Zero-drift scaling from one-time code lifting:</strong> Lifting each unseen scene once into executable 3D code supports collision-free, instruction-driven routing across the entire layout&mdash;achieving 0.40 m median error indoors (16 m &times; 16 m) and 0.18 m across an outdoor park (77 m &times; 33 m, up to 68.7 m) with no long-horizon degradation.
+        </div>
+      </div>
+
+      <!-- (a) Indoor Lab (16m x 16m) Independent Theatre -->
+      <div class="vln-theatre js-vln-theatre" id="vln-indoor">
+        <div class="vln-toolbar">
+          <div class="vln-scene-hdr">
+            <h3 class="vln-scene-title">(a) Indoor Lab &middot; 16&nbsp;m &times; 16&nbsp;m</h3>
+            <span class="vln-scene-pill">100 Tasks &middot; 3.46 s &middot; 0.40 m Med. Err.</span>
+          </div>
+          <div class="vln-pill-group" role="tablist" aria-label="Select Indoor Lab view mode">
+            <span class="vln-group-lbl">View</span>
+            <button type="button" role="tab" aria-selected="true" class="tab-btn is-blue is-active" data-vln-view="code">Code-Space View</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn is-blue" data-vln-view="frustum">Top-Down Frustum View</button>
+          </div>
+        </div>
+
+        <div class="media-card js-video-box">
+          <div class="stage-top">
+            <span class="stage-inst js-vln-inst">&ldquo;Walk to the double glass doors at the far end of the main room and stop in front of them.&rdquo;</span>
+            <span class="stage-badge is-indigo js-vln-badge">Indoor Short &middot; 2.95 m &middot; 0 Collisions</span>
+          </div>
+          <div class="vid-col-hdr cols-2">
+            <div class="vh-cell is-code js-vln-left-hdr">Semantic Path Planning (3D Code)</div>
+            <div class="vh-cell is-vln">First-Person Visual Rendering</div>
+          </div>
+          <video class="ar-de" muted playsinline preload="metadata" poster="static/assets/asset_037.jpg" data-asset-src="static/videos/data_engine_case2.mp4"></video>
+          <div class="vid-controls">
+            <button class="vc-play" type="button">Play</button>
+            <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+            <span class="vc-time">t = 0%</span>
+          </div>
+
+          <div class="de-grid">
+            <button class="de-card is-active" type="button"
+              data-src-code="static/videos/data_engine_case2.mp4" data-poster-code="static/assets/asset_037.jpg"
+              data-src-frustum="static/videos/vln_in_frustum_1.mp4" data-poster-frustum="static/assets/asset_038.jpg"
+              data-badge="Indoor Short · 2.95 m · 0 Collisions"
+              data-inst="&ldquo;Walk to the double glass doors at the far end of the main room and stop in front of them.&rdquo;">
+              <img src="static/assets/asset_039.jpg" loading="lazy" alt="Double glass doors">
+              <div class="de-info">
+                <div class="de-tag">Short &middot; 2.95 m</div>
+                <div class="de-quote">Double glass doors</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/data_engine_case1.mp4" data-poster-code="static/assets/asset_040.jpg"
+              data-src-frustum="static/videos/vln_in_frustum_2.mp4" data-poster-frustum="static/assets/asset_041.jpg"
+              data-badge="Indoor Short · 3.66 m · 0 Collisions"
+              data-inst="&ldquo;Walk toward the blinds between the two standing boards and stop in front of the conveyor belt.&rdquo;">
+              <img src="static/assets/asset_042.jpg" loading="lazy" alt="Blinds and conveyor belt">
+              <div class="de-info">
+                <div class="de-tag">Short &middot; 3.66 m</div>
+                <div class="de-quote">Blinds &amp; conveyor belt</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/data_engine_case4.mp4" data-poster-code="static/assets/asset_043.jpg"
+              data-src-frustum="static/videos/vln_in_frustum_4.mp4" data-poster-frustum="static/assets/asset_044.jpg"
+              data-badge="Indoor Medium · 5.39 m · 0 Collisions"
+              data-inst="&ldquo;Find the open-shelf storage rack at the end of the blinds and stop in front of it.&rdquo;">
+              <img src="static/assets/asset_045.jpg" loading="lazy" alt="Open-shelf storage rack">
+              <div class="de-info">
+                <div class="de-tag">Medium &middot; 5.39 m</div>
+                <div class="de-quote">Open-shelf storage rack</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/data_engine_case3.mp4" data-poster-code="static/assets/asset_046.jpg"
+              data-src-frustum="static/videos/vln_in_frustum_3.mp4" data-poster-frustum="static/assets/asset_047.jpg"
+              data-badge="Indoor Medium · 5.55 m · 0 Collisions"
+              data-inst="&ldquo;Walk down the corridor along the floor-to-ceiling windows, pass the folding chair, and stop diagonally across from the inner end of the long table.&rdquo;">
+              <img src="static/assets/asset_048.jpg" loading="lazy" alt="Corridor to long table">
+              <div class="de-info">
+                <div class="de-tag">Medium &middot; 5.55 m</div>
+                <div class="de-quote">Corridor to long table</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/data_engine_case5.mp4" data-poster-code="static/assets/asset_049.jpg"
+              data-src-frustum="static/videos/vln_in_frustum_6.mp4" data-poster-frustum="static/assets/asset_050.jpg"
+              data-badge="Indoor Long · 13.86 m · 0 Collisions"
+              data-inst="&ldquo;Cross the workspace to the wall with the display next to the blinds, and stop between the fire cabinet and the screen.&rdquo;">
+              <img src="static/assets/asset_051.jpg" loading="lazy" alt="Fire cabinet and screen">
+              <div class="de-info">
+                <div class="de-tag">Long &middot; 13.86 m</div>
+                <div class="de-quote">Fire cabinet &amp; screen</div>
+              </div>
+            </button>
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- (b) Outdoor Park (77m x 33m) Independent Theatre -->
+      <div class="vln-theatre js-vln-theatre" id="vln-outdoor">
+        <div class="vln-toolbar">
+          <div class="vln-scene-hdr">
+            <h3 class="vln-scene-title">(b) Outdoor Park &middot; 77&nbsp;m &times; 33&nbsp;m</h3>
+            <span class="vln-scene-pill">100 Tasks &middot; 6.16 s &middot; 0.18 m Med. Err. &middot; Up to 68.7 m</span>
+          </div>
+          <div class="vln-pill-group" role="tablist" aria-label="Select Outdoor Park view mode">
+            <span class="vln-group-lbl">View</span>
+            <button type="button" role="tab" aria-selected="true" class="tab-btn is-blue is-active" data-vln-view="code">Code-Space View</button>
+            <button type="button" role="tab" aria-selected="false" class="tab-btn is-blue" data-vln-view="frustum">Top-Down Frustum View</button>
+          </div>
+        </div>
+
+        <div class="media-card js-video-box">
+          <div class="stage-top">
+            <span class="stage-inst js-vln-inst">&ldquo;Leave the brick plaza through the fork ahead, bear right onto the long curved path past the wooden bench, turn right at the far intersection, and stop directly in front of the cyan bicycle parked beside the path.&rdquo;</span>
+            <span class="stage-badge is-indigo js-vln-badge">Outdoor Long &middot; 68.65 m &middot; 0 Collisions</span>
+          </div>
+          <div class="vid-col-hdr cols-2">
+            <div class="vh-cell is-code js-vln-left-hdr">Semantic Path Planning (3D Code)</div>
+            <div class="vh-cell is-vln">First-Person Visual Rendering</div>
+          </div>
+          <video class="ar-de" muted playsinline preload="metadata" poster="static/assets/asset_052.jpg" data-asset-src="static/videos/vln_out_code_6.mp4"></video>
+          <div class="vid-controls">
+            <button class="vc-play" type="button">Play</button>
+            <input class="vc-range" type="range" min="0" max="100" value="0" aria-label="Seek video">
+            <span class="vc-time">t = 0%</span>
+          </div>
+
+          <div class="de-grid">
+            <button class="de-card is-active" type="button"
+              data-src-code="static/videos/vln_out_code_6.mp4" data-poster-code="static/assets/asset_052.jpg"
+              data-src-frustum="static/videos/vln_out_frustum_6.mp4" data-poster-frustum="static/assets/asset_053.jpg"
+              data-badge="Outdoor Long · 68.65 m · 0 Collisions"
+              data-inst="&ldquo;Leave the brick plaza through the fork ahead, bear right onto the long curved path past the wooden bench, turn right at the far intersection, and stop directly in front of the cyan bicycle parked beside the path.&rdquo;">
+              <img src="static/assets/asset_054.jpg" loading="lazy" alt="Cross-park to cyan bike">
+              <div class="de-info">
+                <div class="de-tag">Long &middot; 68.65 m</div>
+                <div class="de-quote">Cross-park to cyan bike</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/vln_out_code_4.mp4" data-poster-code="static/assets/asset_055.jpg"
+              data-src-frustum="static/videos/vln_out_frustum_4.mp4" data-poster-frustum="static/assets/asset_056.jpg"
+              data-badge="Outdoor Medium · 19.78 m · 0 Collisions"
+              data-inst="&ldquo;Walk into the brick plaza between the shrub planters and stop in front of the left end of the curved bench wall where the bright orange seat blocks are.&rdquo;">
+              <img src="static/assets/asset_057.jpg" loading="lazy" alt="Curved orange bench end">
+              <div class="de-info">
+                <div class="de-tag">Medium &middot; 19.78 m</div>
+                <div class="de-quote">Curved orange bench end</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/vln_out_code_5.mp4" data-poster-code="static/assets/asset_058.jpg"
+              data-src-frustum="static/videos/vln_out_frustum_5.mp4" data-poster-frustum="static/assets/asset_059.jpg"
+              data-badge="Outdoor Medium · 20.12 m · 0 Collisions"
+              data-inst="&ldquo;Follow the curved path along the lawn all the way around until you reach the standalone wooden bench on your right, and stop directly in front of it.&rdquo;">
+              <img src="static/assets/asset_060.jpg" loading="lazy" alt="South wooden bench">
+              <div class="de-info">
+                <div class="de-tag">Medium &middot; 20.12 m</div>
+                <div class="de-quote">South wooden bench</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/vln_out_code_1.mp4" data-poster-code="static/assets/asset_061.jpg"
+              data-src-frustum="static/videos/vln_out_frustum_1.mp4" data-poster-frustum="static/assets/asset_062.jpg"
+              data-badge="Outdoor Short · 7.89 m · 0 Collisions"
+              data-inst="&ldquo;Walk forward with the fenced soccer field on your left, pass the first white mushroom pavilion, and stop right between the first and second white pavilions facing them.&rdquo;">
+              <img src="static/assets/asset_063.jpg" loading="lazy" alt="Between white pavilions">
+              <div class="de-info">
+                <div class="de-tag">Short &middot; 7.89 m</div>
+                <div class="de-quote">Between white pavilions</div>
+              </div>
+            </button>
+            <button class="de-card" type="button"
+              data-src-code="static/videos/vln_out_code_2.mp4" data-poster-code="static/assets/asset_064.jpg"
+              data-src-frustum="static/videos/vln_out_frustum_2.mp4" data-poster-frustum="static/assets/asset_065.jpg"
+              data-badge="Outdoor Short · 6.75 m · 0 Collisions"
+              data-inst="&ldquo;Go around behind the second white mushroom pavilion onto the far side of its circular bench, and stop facing back toward the fenced soccer field.&rdquo;">
+              <img src="static/assets/asset_066.jpg" loading="lazy" alt="Behind pavilion to soccer fence">
+              <div class="de-info">
+                <div class="de-tag">Short &middot; 6.75 m</div>
+                <div class="de-quote">Behind pavilion &rarr; fence</div>
+              </div>
+            </button>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEC 4: KEY RESULTS & ANALYSIS (TABLES I–IV + FIGS. 5–6) ================= -->
+
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Project page layout adapted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> academic project page template.
+      </p>
+    </div>
+  </footer>
+</div>
+<div class="page-view" id="page-project-2" data-page="project-2" hidden>
+  <nav class="sticky-nav" aria-label="Project 02 navigation">
+    <div class="sticky-nav-inner">
+      <a class="nav-brand" href="#/home" aria-label="Back to portfolio"><span>←</span> Portfolio</a>
+      <div class="nav-links">
+        <a class="nav-link" href="#scaling">Pipeline</a>
+        <a class="nav-link" href="#whitebox-gallery">Gallery</a>
+      </div>
+      <a class="nav-link nav-cv" href="static/assets/asset_001.pdf" download="覃梁玮CV.pdf">CV</a>
+    </div>
+  </nav>
+  <section class="section project-two" id="scaling">
+    <div class="container">
+      <span class="project-kicker">Project 02 · Real2Sim Data Engine</span>
+      <h1 class="section-title">Code World Model Training Data Scaling Pipeline</h1>
+      <p class="section-subtitle">
+        A production-scale pipeline for filtering real-world videos, generating executable white-box scenes, and serving distributed GPU rendering.
+      </p>
+
+      <figure class="pipeline-overview media-card">
+        <img src="static/assets/asset_067.webp" alt="Complete Real2Sim pipeline from source videos and evidence packages to scene construction and unified white-box rendering">
+        <figcaption class="card-footer"><strong>Full Pipeline:</strong> Source video → static and dynamic evidence packages → data curation and scene construction → unified white-box rendering.</figcaption>
+      </figure>
+
+      <div class="metrics-strip scaling-metrics">
+        <div class="metric-card">
+          <div class="metric-val">24,338</div>
+          <div class="metric-lbl">Source Clips Processed</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">15,445</div>
+          <div class="metric-lbl">White-Box Scenes Delivered</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">3,150</div>
+          <div class="metric-lbl">Dynamic Scenes Modeled</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">39.8</div>
+          <div class="metric-lbl">Rendered Images / Second</div>
+        </div>
+      </div>
+
+      <div class="contrib-grid pipeline-grid">
+        <div class="contrib-card">
+          <span class="contrib-num">01 · DATA CURATION</span>
+          <h3>Large-Scale Quality Filtering</h3>
+          <p>QD-3DT trajectory metrics, VLM visual review, and motion rules filter 24,338 clips into 18,605 modeling candidates. A 32-worker pipeline completes the full pass in about two hours.</p>
+        </div>
+        <div class="contrib-card">
+          <span class="contrib-num">02 · SCENE GENERATION</span>
+          <h3>Executable Real2Sim Worlds</h3>
+          <p>Pi3X recovers metric geometry and camera poses. A Coding Agent generates Three.js scene code, while QD-3DT trajectories add dynamics. The pipeline also completed 3,150 dynamic scene builds.</p>
+        </div>
+        <div class="contrib-card">
+          <span class="contrib-num">03 · RENDER INFRA</span>
+          <h3>Persistent GPU Render Gateway</h3>
+          <p>A Vulkan worker pool and two-level scheduler replace CPU software rendering. Stress tests achieved 3,000/3,000 successes with zero retries, 39.8 images/s throughput, and 11.8 s p95 latency.</p>
+        </div>
+      </div>
+
+      <div class="gallery-heading">
+        <h3>White-Box Comparison Gallery</h3>
+        <p>20 generated scene studies covering real-world, game, stylized, and cross-scene transition data. Select a category or play any comparison.</p>
+      </div>
+      <div class="tab-bar" id="whitebox-filters" aria-label="Filter comparison videos">
+        <button class="tab-btn is-active" type="button" data-whitebox-filter="all" aria-pressed="true">All · 20</button>
+        <button class="tab-btn" type="button" data-whitebox-filter="transition" aria-pressed="false">Scene Transitions · 5</button>
+        <button class="tab-btn" type="button" data-whitebox-filter="real" aria-pressed="false">Real Scenes · 5</button>
+        <button class="tab-btn" type="button" data-whitebox-filter="stylized" aria-pressed="false">Visual Styles · 5</button>
+        <button class="tab-btn" type="button" data-whitebox-filter="game" aria-pressed="false">Game Scenes · 5</button>
+      </div>
+
+      <div class="whitebox-grid" id="whitebox-gallery">
+        <article class="whitebox-card" data-category="real">
+          <video poster="static/assets/asset_068.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_069.webm" aria-label="Snowy Ridge Flyby white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">R04</span><div><h4>Snowy Ridge Flyby</h4><p>Real-world aerial reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="real">
+          <video poster="static/assets/asset_070.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_071.webm" aria-label="Meadow Aerial white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">R07</span><div><h4>Meadow Aerial</h4><p>Real-world aerial reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="real">
+          <video poster="static/assets/asset_072.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_073.webm" aria-label="Coral Reef Traverse white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">R14</span><div><h4>Coral Reef Traverse</h4><p>Underwater scene reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="real">
+          <video poster="static/assets/asset_074.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_075.webm" aria-label="Container Port white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">R15</span><div><h4>Container Port</h4><p>Industrial scene reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="real">
+          <video poster="static/assets/asset_076.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_077.webm" aria-label="Wheat Harvest white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">R18</span><div><h4>Wheat Harvest</h4><p>Agricultural scene reconstruction</p></div></div>
+        </article>
+
+        <article class="whitebox-card" data-category="game">
+          <video poster="static/assets/asset_078.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_079.webm" aria-label="Solo Rally Forest Road white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">G02</span><div><h4>Solo Rally · Forest Road</h4><p>Game environment reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="game">
+          <video poster="static/assets/asset_080.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_081.webm" aria-label="Stanley Office Stairs white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">G03</span><div><h4>Stanley · Office Stairs</h4><p>Game environment reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="game">
+          <video poster="static/assets/asset_082.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_083.webm" aria-label="Stray Alley Exploration white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">G06</span><div><h4>Stray · Alley Exploration</h4><p>Game environment reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="game">
+          <video poster="static/assets/asset_084.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_085.webm" aria-label="Ride5 Motorcycle Corner white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">G08</span><div><h4>Ride5 · Motorcycle Corner</h4><p>Game environment reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="game">
+          <video poster="static/assets/asset_086.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_087.webm" aria-label="Painscreek Stone Gate Walk white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">G09</span><div><h4>Painscreek · Stone Gate Walk</h4><p>Game environment reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="stylized">
+          <video poster="static/assets/asset_088.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_089.webm" aria-label="Minecraft Voxel white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">S01</span><div><h4>Minecraft Voxel</h4><p>Stylized scene reconstruction</p></div></div>
+        </article>
+
+
+        <article class="whitebox-card" data-category="stylized">
+          <video poster="static/assets/asset_090.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_091.webm" aria-label="Tilt-Shift Town white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">S08</span><div><h4>Tilt-Shift Town</h4><p>Stylized scene reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="stylized">
+          <video poster="static/assets/asset_092.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_093.webm" aria-label="Alien Fantasy Landscape white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">S10</span><div><h4>Alien Fantasy Landscape</h4><p>Stylized scene reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="stylized">
+          <video poster="static/assets/asset_094.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_095.webm" aria-label="Stylized Coastal Forest Glide white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">S15</span><div><h4>Stylized Coastal Forest Glide</h4><p>Stylized scene reconstruction</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="stylized">
+          <video poster="static/assets/asset_096.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_097.webm" aria-label="Cel-Shaded Valley Road white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">S19</span><div><h4>Cel-Shaded Valley Road</h4><p>Stylized scene reconstruction</p></div></div>
+        </article>
+
+        <article class="whitebox-card" data-category="transition">
+          <video poster="static/assets/asset_098.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_099.webm" aria-label="Overpass to Golden Autumn Walkway white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">3755</span><div><h4>Overpass → Golden Autumn Walkway</h4><p>Cross-scene transition</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="transition">
+          <video poster="static/assets/asset_100.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_101.webm" aria-label="Stone Alley to Snow Mountain Boardwalk white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">3760</span><div><h4>Stone Alley → Snow Mountain Boardwalk</h4><p>Cross-scene transition</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="transition">
+          <video poster="static/assets/asset_102.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_103.webm" aria-label="Snow Forest to Blue Crystal Cave white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">3776</span><div><h4>Snow Forest → Blue Crystal Cave</h4><p>Cross-scene transition</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="transition">
+          <video poster="static/assets/asset_104.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_105.webm" aria-label="Waterside Walk to Snowy Courtyard white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">3824</span><div><h4>Waterside Walk → Snowy Courtyard</h4><p>Cross-scene transition</p></div></div>
+        </article>
+        <article class="whitebox-card" data-category="transition">
+          <video poster="static/assets/asset_106.webp" controls muted playsinline loop preload="none" data-inline-src="static/assets/asset_107.webm" aria-label="Summer Mountain Road to Autumn Forest white-box comparison"></video>
+          <div class="whitebox-meta"><span class="whitebox-id">3882</span><div><h4>Summer Mountain Road → Autumn Forest</h4><p>Cross-scene transition</p></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Project page layout adapted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> academic project page template.
+      </p>
+    </div>
+  </footer>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const views = Array.from(document.querySelectorAll(".page-view"));
+  const titles = {
+    home: "Liangwei Qin — Research Portfolio",
+    "project-1": "Project 01 · Navigation Code World Model",
+    "project-2": "Project 02 · Code World Model Data Scaling Pipeline"
+  };
+  const route = () => {
+    const value = location.hash.replace(/^#\//, "");
+    return Object.prototype.hasOwnProperty.call(titles, value) ? value : "home";
+  };
+  const render = () => {
+    const active = route();
+    views.forEach((view) => {
+      const show = view.dataset.page === active;
+      view.hidden = !show;
+      if (!show) view.querySelectorAll("video").forEach((video) => video.pause());
+    });
+    document.body.dataset.route = active;
+    document.title = titles[active];
+    document.dispatchEvent(new CustomEvent("portfolio:pagechange", { detail: { page: active } }));
+    window.scrollTo({ top: 0, behavior: "auto" });
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  };
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (href.startsWith("#/") || href.length < 2) return;
+    const target = document.getElementById(href.slice(1));
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  window.addEventListener("hashchange", render);
+  if (!location.hash.startsWith("#/")) history.replaceState(null, "", "#/home");
+  render();
+});
+</script>
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+
+(function () {
+  const blobCache = new Map();
+  function resolveVideo(key) {
+    if (!key || !key.startsWith("static/videos/")) return key;
+    if (blobCache.has(key)) return blobCache.get(key);
+    const el = document.querySelector('script[data-video-asset="' + key + '"]');
+    if (!el) return key;
+    const b64 = el.textContent.trim();
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+    blobCache.set(key, url);
+    el.textContent = "";
+    return url;
+  }
+  const origSetAttr = HTMLVideoElement.prototype.setAttribute;
+  const origGetAttr = HTMLVideoElement.prototype.getAttribute;
+  HTMLVideoElement.prototype.setAttribute = function (name, value) {
+    if (name === "src" && typeof value === "string" && value.startsWith("static/videos/")) {
+      this.dataset.assetSrc = value;
+      return origSetAttr.call(this, "src", resolveVideo(value));
+    }
+    return origSetAttr.call(this, name, value);
+  };
+  HTMLVideoElement.prototype.getAttribute = function (name) {
+    if (name === "src" && this.dataset.assetSrc && origGetAttr.call(this, "src")) {
+      return this.dataset.assetSrc;
+    }
+    return origGetAttr.call(this, name);
+  };
+  function ensureHydrated(vid) {
+    if (vid && vid.dataset.assetSrc && !origGetAttr.call(vid, "src")) {
+      origSetAttr.call(vid, "src", resolveVideo(vid.dataset.assetSrc));
+    }
+  }
+  const origPlay = HTMLVideoElement.prototype.play;
+  HTMLVideoElement.prototype.play = function () {
+    ensureHydrated(this);
+    return origPlay.apply(this, arguments);
+  };
+  const origLoad = HTMLVideoElement.prototype.load;
+  HTMLVideoElement.prototype.load = function () {
+    ensureHydrated(this);
+    return origLoad.apply(this, arguments);
+  };
+  const hydrateActiveVideos = () => {
+    document.querySelectorAll('.page-view:not([hidden]) video[data-asset-src][preload="metadata"]').forEach(ensureHydrated);
+  };
+  document.addEventListener("DOMContentLoaded", hydrateActiveVideos);
+  document.addEventListener("portfolio:pagechange", hydrateActiveVideos);
+})();
+
+  </script>
+  <script>
+// NavCWM Project Page v3 — Viewport-Aware Playback, Auto-Advance Playlists, Smooth Seeking, Sticky Nav & ARIA Tabs
+document.addEventListener("DOMContentLoaded", () => {
+  const projectMenu = document.querySelector(".project-menu");
+  if (projectMenu) {
+    projectMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => { projectMenu.open = false; });
+    });
+    document.addEventListener("click", (event) => {
+      if (!projectMenu.contains(event.target)) projectMenu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") projectMenu.open = false;
+    });
+  }
+
+  const homeImage = document.querySelector('[data-home-image="project-1"]');
+  const homeImageSource = document.querySelector(".hero-media img");
+  if (homeImage && homeImageSource) homeImage.src = homeImageSource.src;
+
+  const homePreview = document.querySelector('[data-home-video="project-2"]');
+  const homePreviewSource = document.querySelector('video[aria-label="Stylized Coastal Forest Glide white-box comparison"]');
+  if (homePreview && homePreviewSource) {
+    homePreview.src = homePreviewSource.dataset.inlineSrc;
+    homePreview.poster = homePreviewSource.poster;
+    homePreview.preload = "metadata";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("IntersectionObserver" in window && !reducedMotion) {
+      const previewObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !document.getElementById("page-home").hidden) {
+            homePreview.play().catch(() => {});
+          } else {
+            homePreview.pause();
+          }
+        });
+      }, { threshold: 0.2 });
+      previewObserver.observe(homePreview);
+    }
+  }
+
+  const whiteboxVideos = Array.from(document.querySelectorAll("#whitebox-gallery video"));
+  const hydrateWhitebox = (video) => {
+    if (!video.getAttribute("src") && video.dataset.inlineSrc) {
+      video.src = video.dataset.inlineSrc;
+      video.preload = "metadata";
+    }
+  };
+  if ("IntersectionObserver" in window) {
+    const whiteboxObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) hydrateWhitebox(entry.target);
+      });
+    }, { rootMargin: "240px 0px" });
+    whiteboxVideos.forEach((video) => whiteboxObserver.observe(video));
+  } else {
+    document.addEventListener("portfolio:pagechange", (event) => {
+      if (event.detail.page === "project-2") whiteboxVideos.forEach(hydrateWhitebox);
+    });
+  }
+  whiteboxVideos.forEach((video) => {
+    video.addEventListener("play", () => {
+      whiteboxVideos.forEach((other) => {
+        if (other !== video) other.pause();
+      });
+    });
+  });
+
+  const whiteboxFilters = Array.from(document.querySelectorAll("[data-whitebox-filter]"));
+  const whiteboxCards = Array.from(document.querySelectorAll("#whitebox-gallery .whitebox-card"));
+  whiteboxFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      const category = button.dataset.whiteboxFilter;
+      whiteboxFilters.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      whiteboxCards.forEach((card) => {
+        const visible = category === "all" || card.dataset.category === category;
+        card.classList.toggle("is-hidden", !visible);
+        if (!visible) card.querySelector("video").pause();
+      });
+    });
+  });
+
+  const AUTO_ADVANCE_HOLD_MS = 450; // Brief hold on final goal frame before advancing
+
+  function cancelPendingAdvance(vid) {
+    if (vid && vid._advanceTimer) {
+      clearTimeout(vid._advanceTimer);
+      vid._advanceTimer = null;
+    }
+  }
+
+  function safePlay(vid) {
+    if (!vid) return;
+    const p = vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        vid.addEventListener("canplay", () => {
+          if (vid.paused && vid.dataset.userPaused !== "true" && vid.dataset.inView !== "false") {
+            vid.play().catch(() => {});
+          }
+        }, { once: true });
+      });
+    }
+  }
+
+  function scheduleAdvance(vid, advanceFn) {
+    cancelPendingAdvance(vid);
+    if (!vid || vid.dataset.isScrubbing === "true" || vid.dataset.userPaused === "true" || vid.dataset.inView === "false") {
+      return;
+    }
+    vid._advanceTimer = setTimeout(() => {
+      vid._advanceTimer = null;
+      if (vid.dataset.isScrubbing === "true" || vid.dataset.userPaused === "true" || vid.dataset.inView === "false") {
+        return;
+      }
+      advanceFn();
+    }, AUTO_ADVANCE_HOLD_MS);
+  }
+
+  // 1. Custom Below-Video Controls (click video to play/pause + scrubbing lock + smooth rAF sync)
+  function bindVideoBox(box) {
+    const vid = box.querySelector("video");
+    const playBtn = box.querySelector(".vc-play");
+    const range = box.querySelector(".vc-range");
+    const timeEl = box.querySelector(".vc-time");
+    if (!vid || !playBtn || !range || !timeEl) return;
+
+    vid.loop = false;
+    let isScrubbing = false;
+    let rafId = null;
+
+    const updateProgress = () => {
+      playBtn.textContent = vid.paused ? "Play" : "Pause";
+      if (!isScrubbing && vid.duration && isFinite(vid.duration)) {
+        const pct = Math.min(100, Math.max(0, Math.round((vid.currentTime / vid.duration) * 100)));
+        range.value = pct;
+        timeEl.textContent = `t = ${pct}%`;
+      }
+      if (!vid.paused && !vid.ended) {
+        rafId = requestAnimationFrame(updateProgress);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const togglePlay = () => {
+      cancelPendingAdvance(vid);
+      if (vid.paused || vid.ended) {
+        if (vid.ended) vid.currentTime = 0;
+        vid.dataset.userPaused = "false";
+        vid.play().catch(() => {});
+      } else {
+        vid.dataset.userPaused = "true";
+        vid.pause();
+      }
+    };
+
+    playBtn.addEventListener("click", togglePlay);
+    vid.addEventListener("click", togglePlay);
+
+    const startScrub = () => {
+      cancelPendingAdvance(vid);
+      isScrubbing = true;
+      vid.dataset.isScrubbing = "true";
+    };
+    const endScrub = () => {
+      isScrubbing = false;
+      vid.dataset.isScrubbing = "false";
+      updateProgress();
+    };
+    range.addEventListener("pointerdown", startScrub);
+    range.addEventListener("pointerup", endScrub);
+    range.addEventListener("pointercancel", endScrub);
+    range.addEventListener("change", endScrub);
+
+    range.addEventListener("input", () => {
+      cancelPendingAdvance(vid);
+      const pct = Number(range.value);
+      timeEl.textContent = `t = ${pct}%`;
+      if (vid.duration && isFinite(vid.duration)) {
+        // Keep slightly below duration while scrubbing to 100% so user can inspect the goal frame without auto-skipping
+        const targetTime = pct >= 100 ? Math.max(0, vid.duration - 0.04) : (pct / 100) * vid.duration;
+        vid.currentTime = targetTime;
+      }
+    });
+
+    vid.addEventListener("play", () => {
+      cancelPendingAdvance(vid);
+      if (!rafId) updateProgress();
+    });
+    vid.addEventListener("pause", updateProgress);
+    vid.addEventListener("loadedmetadata", updateProgress);
+    updateProgress();
+  }
+
+  document.querySelectorAll(".js-video-box").forEach(bindVideoBox);
+
+  // 2. Viewport-Only Autoplay via IntersectionObserver (no 5 simultaneous offscreen decoders!)
+  const isPanelVisible = (vid) => {
+    const tabPanel = vid.closest(".tab-panel");
+    return !tabPanel || tabPanel.classList.contains("is-active");
+  };
+
+  if ("IntersectionObserver" in window) {
+    const vidObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const vid = entry.target;
+        vid.dataset.inView = entry.isIntersecting ? "true" : "false";
+        if (entry.isIntersecting && isPanelVisible(vid)) {
+          if (vid.preload === "none") vid.preload = "auto";
+          if (vid.dataset.userPaused !== "true") {
+            if (vid.ended) vid.currentTime = 0;
+            vid.play().catch(() => {});
+          }
+        } else {
+          cancelPendingAdvance(vid);
+          if (!vid.paused) vid.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+
+    document.querySelectorAll(".js-video-box video").forEach((v) => vidObserver.observe(v));
+  }
+
+  // 3. Accessible Tab Groups (ARIA + Keyboard Arrows + Auto-Advance to Next Scene on Video End)
+  document.querySelectorAll("[data-tab-group]").forEach((group) => {
+    const buttons = Array.from(group.querySelectorAll(".tab-btn"));
+    const panels = Array.from(group.querySelectorAll(".tab-panel"));
+
+    const preloadNext = (activeIdx) => {
+      if (buttons.length < 2) return;
+      const nextTarget = buttons[(activeIdx + 1) % buttons.length].dataset.tabTarget;
+      const nextPanel = panels.find((p) => p.dataset.tabPanel === nextTarget);
+      const nextVid = nextPanel && nextPanel.querySelector("video");
+      if (nextVid && nextVid.preload === "none") {
+        nextVid.preload = "metadata";
+      }
+    };
+
+    const activate = (btn, focusBtn = false) => {
+      const target = btn.dataset.tabTarget;
+      const activeIdx = buttons.indexOf(btn);
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+        b.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      if (focusBtn) btn.focus();
+
+      panels.forEach((panel) => {
+        const active = panel.dataset.tabPanel === target;
+        panel.classList.toggle("is-active", active);
+        const vid = panel.querySelector("video");
+        if (vid) {
+          cancelPendingAdvance(vid);
+          if (active) {
+            vid.preload = "auto";
+            vid.dataset.userPaused = "false";
+            vid.dataset.inView = "true";
+            vid.currentTime = 0;
+            safePlay(vid);
+          } else {
+            vid.pause();
+          }
+        }
+      });
+      if (activeIdx >= 0) preloadNext(activeIdx);
+    };
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => activate(btn));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          activate(buttons[(idx + 1) % buttons.length], true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          activate(buttons[(idx - 1 + buttons.length) % buttons.length], true);
+        }
+      });
+
+      const panel = panels.find((p) => p.dataset.tabPanel === btn.dataset.tabTarget);
+      const vid = panel && panel.querySelector("video");
+      if (vid && buttons.length > 1) {
+        vid.addEventListener("ended", () => {
+          if (!panel.classList.contains("is-active")) return;
+          scheduleAdvance(vid, () => {
+            if (!panel.classList.contains("is-active")) return;
+            activate(buttons[(idx + 1) % buttons.length], false);
+          });
+        });
+      }
+    });
+
+    // Warm metadata for the second tab right away for smooth first auto-advance
+    preloadNext(0);
+  });
+
+  // 4. 10-Scene Filterable Filmstrip Gallery (instant poster swap + auto-advance through visible filter)
+  const galBox = document.getElementById("gallery-theatre");
+  if (galBox) {
+    const vid = galBox.querySelector("video");
+    const instEl = document.getElementById("gal-inst");
+    const badgeEl = document.getElementById("gal-badge");
+    const thumbs = Array.from(galBox.querySelectorAll(".thumb-card"));
+    const filters = galBox.querySelectorAll("[data-gal-filter]");
+
+    const selectThumb = (card) => {
+      cancelPendingAdvance(vid);
+      thumbs.forEach((t) => t.classList.toggle("is-active", t === card));
+      instEl.textContent = card.dataset.inst;
+      badgeEl.textContent = `${card.dataset.env} · WO ${card.dataset.wo}`;
+      if (card.dataset.poster) vid.setAttribute("poster", card.dataset.poster);
+      if (vid.getAttribute("src") !== card.dataset.src) {
+        vid.setAttribute("src", card.dataset.src);
+        vid.load();
+      }
+      vid.dataset.userPaused = "false";
+      vid.currentTime = 0;
+      safePlay(vid);
+    };
+
+    thumbs.forEach((card) => card.addEventListener("click", () => selectThumb(card)));
+
+    vid.addEventListener("ended", () => {
+      scheduleAdvance(vid, () => {
+        const visible = thumbs.filter((t) => !t.classList.contains("is-hidden"));
+        if (!visible.length) return;
+        const curIdx = visible.findIndex((t) => t.classList.contains("is-active"));
+        const nextCard = visible[(curIdx + 1) % visible.length];
+        selectThumb(nextCard);
+      });
+    });
+
+    filters.forEach((fbtn) => {
+      fbtn.addEventListener("click", () => {
+        const env = fbtn.dataset.galFilter;
+        filters.forEach((b) => {
+          const active = b === fbtn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        let firstVisible = null;
+        thumbs.forEach((t) => {
+          const show = env === "all" || t.dataset.envKey === env;
+          t.classList.toggle("is-hidden", !show);
+          if (show && !firstVisible) firstVisible = t;
+        });
+        const curActive = galBox.querySelector(".thumb-card.is-active:not(.is-hidden)");
+        if (!curActive && firstVisible) selectThumb(firstVisible);
+      });
+    });
+  }
+
+  // 5. NavCWM for VLN Independent Theatres (Indoor Lab & Outdoor Park, each with Code-Space / Top-Down Frustum Views)
+  document.querySelectorAll(".js-vln-theatre").forEach((theatre) => {
+    const vid = theatre.querySelector("video");
+    const instEl = theatre.querySelector(".js-vln-inst");
+    const badgeEl = theatre.querySelector(".js-vln-badge");
+    const leftHdr = theatre.querySelector(".js-vln-left-hdr");
+    const viewBtns = Array.from(theatre.querySelectorAll("[data-vln-view]"));
+    const cards = Array.from(theatre.querySelectorAll(".de-card"));
+    if (!vid || !cards.length) return;
+
+    let curView = "code";
+
+    const loadCard = (card, autoplay = true) => {
+      if (!card) return;
+      cancelPendingAdvance(vid);
+      cards.forEach((c) => c.classList.toggle("is-active", c === card));
+      if (instEl) instEl.textContent = card.dataset.inst;
+      if (badgeEl) badgeEl.textContent = card.dataset.badge;
+      const src = curView === "frustum" ? card.dataset.srcFrustum : card.dataset.srcCode;
+      const poster = curView === "frustum" ? card.dataset.posterFrustum : card.dataset.posterCode;
+      if (leftHdr) {
+        leftHdr.textContent = curView === "frustum"
+          ? "Top-Down Overview + Live Frustum"
+          : "Semantic Path Planning (3D Code)";
+      }
+      if (poster) vid.setAttribute("poster", poster);
+      if (src && vid.getAttribute("src") !== src) {
+        vid.setAttribute("src", src);
+        vid.load();
+      }
+      if (autoplay) {
+        vid.dataset.userPaused = "false";
+        vid.currentTime = 0;
+        safePlay(vid);
+      }
+    };
+
+    const getActiveCard = () => cards.find((c) => c.classList.contains("is-active")) || cards[0];
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => loadCard(card, true));
+    });
+
+    vid.addEventListener("ended", () => {
+      scheduleAdvance(vid, () => {
+        const curIdx = cards.findIndex((c) => c.classList.contains("is-active"));
+        const nextCard = cards[(curIdx + 1) % cards.length];
+        loadCard(nextCard, true);
+      });
+    });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        curView = btn.dataset.vlnView;
+        viewBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        loadCard(getActiveCard(), true);
+      });
+    });
+  });
+
+  // 6. Sticky Top Nav Active-Section Highlight
+  const navLinks = Array.from(document.querySelectorAll('.sticky-nav .nav-link[href^="#"]'));
+  if ("IntersectionObserver" in window && navLinks.length) {
+    const sections = navLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+    const navObs = new IntersectionObserver((entries) => {
+      if (window.scrollY < 160) {
+        navLinks.forEach((a) => a.classList.remove("is-active"));
+        return;
+      }
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = "#" + entry.target.id;
+          navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
+        }
+      });
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    sections.forEach((s) => navObs.observe(s));
+    window.addEventListener("scroll", () => {
+      if (window.scrollY < 160) navLinks.forEach((a) => a.classList.remove("is-active"));
+    }, { passive: true });
+  }
+
+  // 7. Table I Gain Bracket Arrow (MiniMax-H3 Base -> NavCWM w/ MiniMax-H3)
+  function drawTable1Arrow() {
+    const wrap = document.getElementById("table1-annot-wrap");
+    const svg = document.getElementById("t1-arrow-svg");
+    const rowBase = document.getElementById("t1-row-base");
+    const rowOurs = document.getElementById("t1-row-ours");
+    if (!wrap || !svg || !rowBase || !rowOurs) return;
+    if (window.getComputedStyle(svg).display === "none") return;
+
+    const wRect = wrap.getBoundingClientRect();
+    const bRect = rowBase.getBoundingClientRect();
+    const oRect = rowOurs.getBoundingClientRect();
+    const h = Math.round(wRect.height);
+    const y1 = (bRect.top - wRect.top) + bRect.height / 2;
+    const y2 = (oRect.top - wRect.top) + oRect.height / 2;
+    const ym = (y1 + y2) / 2;
+    if (!(y2 > y1 + 20)) return;
+
+    svg.setAttribute("viewBox", `0 0 132 ${h}`);
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="t1GainGrad" x1="0" y1="${y1}" x2="0" y2="${y2}" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2563eb"/>
+          <stop offset="100%" stop-color="#059669"/>
+        </linearGradient>
+      </defs>
+      <circle cx="8" cy="${y1}" r="3.4" fill="#2563eb"/>
+      <path d="M 8 ${y1} L 24 ${y1} Q 32 ${y1} 32 ${y1 + 8} L 32 ${y2 - 8} Q 32 ${y2} 24 ${y2} L 12 ${y2}"
+            fill="none" stroke="url(#t1GainGrad)" stroke-width="2.4" stroke-linecap="round"/>
+      <polygon points="5,${y2} 14,${y2 - 4.8} 14,${y2 + 4.8}" fill="#059669"/>
+      <rect x="40" y="${ym - 19}" width="88" height="38" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+      <text x="84" y="${ym - 3}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857" font-family="Noto Sans, Inter, sans-serif">+0.195 WO</text>
+      <text x="84" y="${ym + 11.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb" font-family="Noto Sans, Inter, sans-serif">training-free</text>
+    `;
+  }
+  drawTable1Arrow();
+  window.addEventListener("resize", drawTable1Arrow, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawTable1Arrow);
+  }
+
+});
+
+  </script>
+
+</body>
+</html>
